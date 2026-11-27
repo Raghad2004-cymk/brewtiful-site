@@ -5,122 +5,239 @@
 <style>
 @font-face{font-family:Amiri;src:url(Amiri-Regular.ttf);font-weight:400}
 @font-face{font-family:Amiri;src:url(Amiri-Bold.ttf);font-weight:700}
-html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0d0a07}
-#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Amiri,serif;color:#f3e3bf;
-  background:radial-gradient(ellipse at 50% 42%,#3a2a17 0%,#1a120a 55%,#0b0805 100%)}
-canvas{position:absolute;inset:0}
-.frame{position:absolute;inset:60px;border:3px solid rgba(212,175,95,.75);border-radius:40px}
-.frame::after{content:"";position:absolute;inset:18px;border:1.5px solid rgba(212,175,95,.4);border-radius:28px}
-.txt{position:absolute;left:0;right:0;text-align:center;opacity:0;will-change:transform,opacity}
-.gold{background:linear-gradient(180deg,#fff3cf 0%,#e6c27a 40%,#b8863b 70%,#f5dc9c 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
-#bism{top:820px;font-size:78px;font-weight:700}
-#l1{top:620px;font-size:70px}
-#l2{top:740px;font-size:70px}
-#title{top:560px;font-size:190px;font-weight:700;line-height:1.1}
-#sub{top:1110px;font-size:62px}
-#day{top:560px;font-size:80px}
-#date{top:700px;font-size:250px;font-weight:700;line-height:1}
-#month{top:990px;font-size:120px;font-weight:700}
-#greg{top:1170px;font-size:60px;letter-spacing:6px;direction:ltr}
-#end1{top:1450px;font-size:66px}
-#rings{position:absolute;left:50%;top:330px;width:260px;height:180px;margin-left:-130px;opacity:0}
-.divider{position:absolute;left:50%;width:520px;height:40px;margin-left:-260px;opacity:0}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Amiri,serif;
+  background:radial-gradient(ellipse at 50% 35%,#f6e6de 0%,#e7c9bc 55%,#cfa597 100%)}
+#tex{position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply}
+.abs{position:absolute;left:0;top:0}
+
+/* ---------- envelope ---------- */
+#env{position:absolute;left:100px;top:900px;width:880px;height:600px;perspective:1800px}
+#envBack{position:absolute;inset:0;background:linear-gradient(#d9bba6,#cfae98);border-radius:10px;
+  box-shadow:0 40px 70px rgba(90,40,30,.28)}
+#pocket{position:absolute;inset:0;z-index:5}
+#flap{position:absolute;left:0;top:0;width:880px;height:380px;transform-origin:50% 0;z-index:6;
+  background:linear-gradient(#ecd6c4,#e0c3ad);clip-path:polygon(0 0,100% 0,50% 100%);
+  backface-visibility:visible}
+#flapEdge{position:absolute;left:0;top:0;width:880px;height:380px;z-index:7;transform-origin:50% 0;pointer-events:none}
+#seal{position:absolute;left:390px;top:300px;width:100px;height:100px;z-index:8;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#b23a4a,#7d1b2a 60%,#5a0f1c);
+  box-shadow:0 6px 14px rgba(60,0,10,.45), inset 0 0 0 7px rgba(0,0,0,.12);
+  display:flex;align-items:center;justify-content:center;color:#f1c9a0;font-size:54px;font-weight:700}
+#invite{position:absolute;top:640px;left:0;right:0;text-align:center;font-size:66px;color:#7d4b3e;opacity:0}
+
+/* ---------- card ---------- */
+#cardClip{position:absolute;left:0;top:0;width:1080px;overflow:hidden;z-index:3}
+#card{position:absolute;left:0;top:0;width:960px;height:1800px;transform-origin:0 0;border-radius:14px;
+  background:linear-gradient(160deg,#fffdf8,#fbf4e7 60%,#f6ecda);
+  box-shadow:0 30px 80px rgba(90,40,30,.3);overflow:hidden}
+#cardTex{position:absolute;inset:0;opacity:.25;mix-blend-mode:multiply}
+#mini{position:absolute;top:150px;left:0;right:0;text-align:center;font-size:80px}
+.t{position:absolute;left:0;right:0;text-align:center;opacity:0;color:#5e4636}
+.gold{background:linear-gradient(100deg,#9a6c26 0%,#c99a45 30%,#f3d999 45%,#c99a45 60%,#8a5e1e 100%);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+#bism{top:200px;font-size:58px;font-weight:700}
+#verse{top:300px;font-size:44px;line-height:1.75;padding:0 110px}
+#ref{top:470px;font-size:30px;color:#9a8070}
+#l1{top:620px;font-size:52px}
+#title{top:700px;font-size:180px;font-weight:700;line-height:1.3;padding-bottom:20px}
+#dateRow{position:absolute;top:1010px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:38px;opacity:0}
+.side{width:230px;padding:14px 0;border-top:2.5px solid #c49a50;border-bottom:2.5px solid #c49a50;
+  font-size:64px;color:#5e4636;text-align:center}
+#day24{font-size:250px;font-weight:700;line-height:1.05}
+#year{top:1290px;font-size:86px;font-weight:700}
+#greg{top:1410px;font-size:40px;color:#9a8070;letter-spacing:8px;direction:ltr}
+#end{top:1560px;font-size:60px;color:#7d4b3e}
+.orn{position:absolute;opacity:0}
+#petals{position:absolute;inset:0;z-index:20;pointer-events:none}
+#fade{position:absolute;inset:0;background:#000;opacity:0;z-index:30}
 </style>
 </head>
 <body>
 <div id="stage">
-  <canvas id="c" width="1080" height="1920"></canvas>
-  <div class="frame" id="frame"></div>
+  <canvas id="tex" width="1080" height="1920"></canvas>
+  <div id="invite">لديكم دعوة خاصة</div>
 
-  <svg id="rings" viewBox="0 0 260 180">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#d4a94f"/><stop offset="1" stop-color="#8a6326"/></linearGradient></defs>
-    <circle cx="100" cy="105" r="58" fill="none" stroke="url(#g)" stroke-width="12"/>
-    <circle cx="160" cy="105" r="58" fill="none" stroke="url(#g)" stroke-width="12"/>
-    <path d="M100 30 l10 -14 h-20z" fill="#fff6dc"/>
-  </svg>
+  <div id="env">
+    <div id="envBack"></div>
+  </div>
 
-  <div class="txt gold" id="bism">بسم الله الرحمن الرحيم</div>
+  <div id="cardClip">
+    <div id="card">
+      <canvas id="cardTex" width="960" height="1800"></canvas>
+      <svg id="frameSvg" class="abs" width="960" height="1800" viewBox="0 0 960 1800"></svg>
+      <svg id="sprigs" class="abs" width="960" height="1800" viewBox="0 0 960 1800"></svg>
+      <div id="mini" class="gold" style="font-weight:700">دعوة زفاف</div>
 
-  <div class="txt" id="l1">بكل الحب والفرح</div>
-  <div class="txt" id="l2">يسعدنا أن نعلن موعد</div>
+      <div class="t gold" id="bism">بسم الله الرحمن الرحيم</div>
+      <div class="t" id="verse">﴿ وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ﴾</div>
+      <div class="t" id="ref">سورة الروم - ٢١</div>
+      <svg class="orn" id="div1" style="left:280px;top:550px" width="400" height="40" viewBox="0 0 400 40">
+        <line x1="0" y1="20" x2="165" y2="20" stroke="#c49a50" stroke-width="2"/>
+        <line x1="235" y1="20" x2="400" y2="20" stroke="#c49a50" stroke-width="2"/>
+        <path d="M200 6 C190 14 190 26 200 34 C210 26 210 14 200 6Z" fill="#c49a50"/>
+        <circle cx="178" cy="20" r="4" fill="#c49a50"/><circle cx="222" cy="20" r="4" fill="#c49a50"/>
+      </svg>
+      <div class="t" id="l1">بكل الحب والفرح ندعوكم لحضور</div>
+      <div class="t gold" id="title">حفل زفافنا</div>
 
-  <div class="txt gold" id="title">حفل<br>الزفاف</div>
-  <div class="txt" id="sub">ويسعدنا مشاركتكم فرحتنا</div>
+      <div id="dateRow">
+        <div class="side" id="sDay">الأحد</div>
+        <div class="gold" id="day24">٢٤</div>
+        <div class="side" id="sMonth">يناير</div>
+      </div>
+      <div class="t gold" id="year">٢٠٢٧</div>
+      <div class="t" id="greg">24 . 01 . 2027</div>
+      <svg class="orn" id="div2" style="left:280px;top:1490px" width="400" height="40" viewBox="0 0 400 40">
+        <line x1="0" y1="20" x2="165" y2="20" stroke="#c49a50" stroke-width="2"/>
+        <line x1="235" y1="20" x2="400" y2="20" stroke="#c49a50" stroke-width="2"/>
+        <path d="M200 6 C190 14 190 26 200 34 C210 26 210 14 200 6Z" fill="#c49a50"/>
+      </svg>
+      <div class="t" id="end">حضوركم يكمل فرحتنا</div>
+    </div>
+  </div>
 
-  <div class="txt" id="day">يوم الأحد</div>
-  <div class="txt gold" id="date">٢٤</div>
-  <div class="txt gold" id="month">يناير</div>
-  <div class="txt" id="greg">24 · 01 · 2027</div>
+  <!-- envelope front layers (above card) -->
+  <div id="envFront" style="position:absolute;left:100px;top:900px;width:880px;height:600px;perspective:1800px;z-index:4">
+    <svg id="pocket" width="880" height="600" viewBox="0 0 880 600">
+      <defs>
+        <linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2e0d0"/><stop offset="1" stop-color="#e5ccb8"/></linearGradient>
+        <linearGradient id="pk2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9d3c0"/><stop offset="1" stop-color="#dcc0aa"/></linearGradient>
+      </defs>
+      <path d="M0 0 L440 330 L0 600Z" fill="url(#pk2)"/>
+      <path d="M880 0 L440 330 L880 600Z" fill="url(#pk2)" transform="translate(880,0) scale(-1,1) translate(-880,0)"/>
+      <path d="M0 600 L440 280 L880 600Z" fill="url(#pk)"/>
+      <path d="M0 600 L440 280 L880 600" fill="none" stroke="#c49a50" stroke-width="2" opacity=".7"/>
+    </svg>
+    <div id="flap"></div>
+    <svg id="flapEdge" width="880" height="380" viewBox="0 0 880 380"><path d="M0 0 L440 380 L880 0" fill="none" stroke="#c49a50" stroke-width="2.5" opacity=".8"/></svg>
+    <div id="seal">♥</div>
+  </div>
 
-  <svg class="divider" id="div1" style="top:1290px" viewBox="0 0 520 40">
-    <line x1="0" y1="20" x2="215" y2="20" stroke="#d4af5f" stroke-width="2"/>
-    <line x1="305" y1="20" x2="520" y2="20" stroke="#d4af5f" stroke-width="2"/>
-    <path d="M260 4 L276 20 L260 36 L244 20Z" fill="#d4af5f"/>
-  </svg>
-  <div class="txt" id="end1">حضوركم يكمل فرحتنا</div>
+  <canvas id="petals" width="1080" height="1920"></canvas>
+  <div id="fade"></div>
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
-const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const ease = x => 1-Math.pow(1-clamp(x),3);
-// fade-in at a, fade-out at b (seconds), with rise
-function show(el,t,a,b,{dur=1,rise=40,scale=0}={}){
-  const i = ease((t-a)/dur), o = b==null?1:1-ease((t-b)/0.8);
-  const k = Math.min(i,o);
-  el.style.opacity = k;
-  const s = scale? (1+scale*(1-i)) : 1;
-  el.style.transform = `translateY(${(1-i)*rise}px) scale(${s})`;
-  el.style.filter = el.classList.contains('gold')
-    ? `drop-shadow(0 4px 14px rgba(0,0,0,.6)) blur(${(1-i)*8}px)` : `blur(${(1-i)*8}px)`;
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const inout=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const lerp=(a,b,k)=>a+(b-a)*k;
+let seed=11;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+
+// paper texture
+function noise(cv,amt){const c=cv.getContext('2d'),w=cv.width,h=cv.height,d=c.createImageData(w,h);
+  for(let i=0;i<d.data.length;i+=4){const v=255-rnd()*amt;d.data[i]=v;d.data[i+1]=v*0.98;d.data[i+2]=v*0.95;d.data[i+3]=255}
+  c.putImageData(d,0,0)}
+noise($('tex'),40);noise($('cardTex'),30);
+
+// card frame: double border + corner flourishes
+const NS='http://www.w3.org/2000/svg';
+const frame=$('frameSvg');const drawPaths=[];
+function addPath(d,attrs){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);
+  p.setAttribute('fill','none');p.setAttribute('stroke','#c49a50');p.setAttribute('stroke-linecap','round');
+  for(const k in attrs)p.setAttribute(k,attrs[k]);frame.appendChild(p);drawPaths.push(p);return p}
+addPath('M40 40 H920 V1760 H40Z',{'stroke-width':3});
+addPath('M58 58 H902 V1742 H58Z',{'stroke-width':1.3,opacity:.7});
+const corner='M58 230 C58 150 90 110 150 100 C110 120 100 160 120 190 C140 220 185 205 180 170 C176 140 140 140 135 165 '+
+  'M230 58 C150 58 110 90 100 150 C120 110 160 100 190 120 C220 140 205 185 170 180 C140 176 140 140 165 135';
+[[1,1,0,0],[-1,1,960,0],[1,-1,0,1800],[-1,-1,960,1800]].forEach(([sx,sy,tx,ty])=>
+  addPath(corner,{'stroke-width':2.4,transform:`translate(${tx},${ty}) scale(${sx},${sy})`}));
+drawPaths.forEach(p=>{const L=p.getTotalLength();p._L=L;p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
+
+// floral sprigs
+const spr=$('sprigs');const sprigGroups=[];
+function sprig(x,y,rot,scale){
+  const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${x},${y}) rotate(${rot}) scale(${scale})`);
+  const inner=document.createElementNS(NS,'g');g.appendChild(inner);
+  let h='';
+  h+=`<path d="M0 0 C60 -40 140 -50 260 -30" stroke="#8a9b74" stroke-width="4" fill="none"/>`;
+  h+=`<path d="M30 -18 C70 -80 120 -110 180 -120" stroke="#8a9b74" stroke-width="3" fill="none"/>`;
+  const leaves=[[40,-22,-30],[80,-38,20],[120,-44,-25],[165,-42,25],[210,-36,-20],[60,-55,-60],[100,-90,10],[145,-110,-40]];
+  leaves.forEach(([lx,ly,lr],i)=>h+=`<ellipse cx="${lx}" cy="${ly}" rx="26" ry="11" fill="${i%2?'#a3b58e':'#7f9670'}" transform="rotate(${lr} ${lx} ${ly})" opacity=".92"/>`);
+  const flowers=[[255,-30,1],[185,-122,.8],[0,0,1.15]];
+  flowers.forEach(([fx,fy,fs])=>{for(let k=0;k<5;k++){const a=k*72*Math.PI/180;
+      h+=`<circle cx="${fx+Math.cos(a)*15*fs}" cy="${fy+Math.sin(a)*15*fs}" r="${14*fs}" fill="${k%2?'#eab7ad':'#f2c9c0'}"/>`}
+    h+=`<circle cx="${fx}" cy="${fy}" r="${8*fs}" fill="#d9a35a"/>`});
+  [[110,-70],[230,-60],[60,-90]].forEach(([bx,by])=>h+=`<circle cx="${bx}" cy="${by}" r="7" fill="#e7b9a9"/>`);
+  inner.innerHTML=h;spr.appendChild(g);sprigGroups.push(inner);
+}
+sprig(70,250,-15,1.15);  sprig(890,1560,165,1.15);
+
+// petals
+const P=[...Array(38)].map(()=>({x:rnd()*1080,y:rnd()*1920,s:.6+rnd()*.9,v:60+rnd()*80,sw:20+rnd()*40,ph:rnd()*6.28,rs:(rnd()-.5)*2.5,c:rnd()}));
+const pc=$('petals').getContext('2d');
+function petals(t,alpha){pc.clearRect(0,0,1080,1920);if(alpha<=0)return;pc.globalAlpha=alpha;
+  for(const p of P){const y=((p.y+p.v*t)%2040)-60,x=p.x+Math.sin(t*.9+p.ph)*p.sw;
+    pc.save();pc.translate(x,y);pc.rotate(p.ph+t*p.rs);pc.scale(p.s,p.s*(0.6+0.4*Math.abs(Math.sin(t*1.7+p.ph))));
+    pc.fillStyle=p.c<.6?'#f1bcb2':(p.c<.85?'#f7d6cd':'#e9c07a');
+    pc.beginPath();pc.moveTo(0,-14);pc.bezierCurveTo(14,-10,14,10,0,16);pc.bezierCurveTo(-14,10,-14,-10,0,-14);pc.fill();pc.restore()}
+  pc.globalAlpha=1}
+
+function show(el,t,a,{dur=1,rise=30,scale=0,blur=6}={}){
+  const i=ease((t-a)/dur);el.style.opacity=i;
+  el.style.transform=`translateY(${(1-i)*rise}px) scale(${1+scale*(1-i)})`;
+  el.style.filter=`blur(${(1-i)*blur}px)`;
 }
 
-// deterministic particles
-let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
-const P=[...Array(140)].map(()=>({x:rnd()*1080,y:rnd()*1920,r:1+rnd()*3.5,sp:20+rnd()*60,ph:rnd()*6.28,tw:1+rnd()*3}));
-const ctx=$('c').getContext('2d');
+window.render=function(t){
+  // --- intro ---
+  const envIn=ease(t/1.2);
+  const D=700*inout((t-4.7)/1.3);              // envelope leaving
+  const envOp=1-clamp((t-5.2)/0.8);
+  ['env','envFront'].forEach(id=>{const e=$(id);e.style.transform=`translateY(${(1-envIn)*120+D}px)`;e.style.opacity=Math.min(envIn,envOp)});
+  const inv=$('invite');inv.style.opacity=Math.min(ease((t-.6)/1),1-ease((t-3.4)/.7));
+  inv.style.transform=`translateY(${(1-ease((t-.6)/1))*30}px)`;
 
-function drawParticles(t){
-  ctx.clearRect(0,0,1080,1920);
-  for(const p of P){
-    const y=((p.y - p.sp*t)%1920+1920)%1920;
-    const x=p.x+Math.sin(t*0.6+p.ph)*25;
-    const a=0.25+0.6*(0.5+0.5*Math.sin(t*p.tw+p.ph));
-    const g=ctx.createRadialGradient(x,y,0,x,y,p.r*4);
-    g.addColorStop(0,`rgba(255,226,150,${a})`);g.addColorStop(1,'rgba(255,226,150,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,p.r*4,0,6.29);ctx.fill();
-  }
-  // soft light sweep
-  const sx = -400 + ((t*260)%2200);
-  const lg = ctx.createLinearGradient(sx,0,sx+400,1920);
-  lg.addColorStop(0,'rgba(255,220,150,0)');lg.addColorStop(.5,'rgba(255,220,150,.05)');lg.addColorStop(1,'rgba(255,220,150,0)');
-  ctx.fillStyle=lg;ctx.fillRect(0,0,1080,1920);
-}
+  // seal
+  const pulse=1+0.06*Math.sin(clamp((t-1.4)/0.9)*Math.PI*2);
+  const br=clamp((t-2.3)/0.5);
+  $('seal').style.transform=`scale(${pulse*(1+br*.6)})`;$('seal').style.opacity=1-br;
 
-window.render = function(t){
-  drawParticles(t);
-  const fr=$('frame'); fr.style.opacity=ease(t/1.5); fr.style.transform=`scale(${1.03-0.03*ease(t/2)})`;
-  // Scene 1: 0.5–4
-  show($('bism'),t,0.5,3.6,{dur:1.4,scale:.15,rise:0});
-  // Scene 2: 4.2–8
-  show($('l1'),t,4.2,7.6);
-  show($('l2'),t,4.9,7.6);
-  // Scene 3: 8.2–12.5
-  show($('title'),t,8.2,12.2,{dur:1.5,scale:.25,rise:0});
-  show($('sub'),t,9.4,12.2);
-  // Scene 4: 12.8–end (hold)
-  show($('rings'),t,12.8,null,{dur:1.2,scale:.3,rise:0});
-  show($('day'),t,13.3,null);
-  show($('date'),t,13.8,null,{dur:1.3,scale:.35,rise:0});
-  show($('month'),t,14.5,null);
-  show($('greg'),t,15.1,null);
-  show($('div1'),t,15.7,null,{rise:0});
-  show($('end1'),t,16.2,null);
-  // final fade to black
-  $('stage').style.opacity = 1-ease((t-19.2)/0.8);
+  // flap
+  const ang=180*inout((t-2.5)/1.1);
+  const fl=$('flap'),fe=$('flapEdge');
+  fl.style.transform=fe.style.transform=`rotateX(${ang}deg)`;
+  fl.style.filter=`brightness(${1-0.12*Math.sin(ang*Math.PI/180)})`;
+  // after 90deg the flap goes behind the card
+  const behind=ang>90;
+  [fl,fe].forEach(e=>{const parent=behind?$('env'):$('envFront');if(e.parentNode!==parent)parent.appendChild(e)});
+
+  // --- card ---
+  const s0=0.82,x0=100+(880-960*s0)/2;
+  const up=inout((t-3.4)/1.4);
+  let cy=lerp(940,330,up);
+  const z=inout((t-4.8)/1.3);
+  const cx=lerp(x0,60,z),sc=lerp(s0,1,z);cy=lerp(cy,60,z);
+  $('card').style.transform=`translate(${cx}px,${cy}px) scale(${sc})`;
+  $('cardClip').style.height=(t<4.7?1500:Math.min(1920,1500+D*1.2))+'px';
+  $('mini').style.opacity=1-clamp((t-5.0)/0.6);
+
+  // frame draw
+  drawPaths.forEach((p,i)=>{const k=inout((t-5.8-(i>1?.4:0))/1.8);p.style.strokeDashoffset=p._L*(1-k)});
+  sprigGroups.forEach((g,i)=>{const k=ease((t-6.2-i*.3)/1.4);g.setAttribute('transform',`scale(${k})`);g.setAttribute('opacity',k)});
+
+  // card text
+  show($('bism'),t,6.4,{dur:1.2,scale:.1});
+  show($('verse'),t,7.2,{dur:1.4});
+  show($('ref'),t,8.0);
+  show($('div1'),t,8.6,{rise:0});
+  show($('l1'),t,9.1);
+  show($('title'),t,10.0,{dur:1.4,scale:.3,rise:0,blur:12});
+  show($('dateRow'),t,11.6,{dur:1.2,scale:.15,rise:0});
+  show($('year'),t,12.6);
+  show($('greg'),t,13.1);
+  show($('div2'),t,13.7,{rise:0});
+  show($('end'),t,14.3);
+  // shimmer on gold text
+  const sh=(100+((t*45)%300))+'% 0';
+  document.querySelectorAll('.gold').forEach(e=>e.style.backgroundPosition=sh);
+  // gentle breathing zoom on the card at the end
+  if(t>15){const b=1+0.012*Math.sin((t-15)*1.2);$('card').style.transform=`translate(${60-480*(b-1)}px,${60-900*(b-1)}px) scale(${b})`}
+
+  petals(t,clamp((t-4.8)/1.2));
+  $('fade').style.opacity=clamp((t-21.8)/1.2);
 };
 window.render(0);
 </script>
