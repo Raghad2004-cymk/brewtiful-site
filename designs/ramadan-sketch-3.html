@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Brewtiful | Ramadan Calligraphy Sketch</title>
+<style>
+@font-face{font-family:Ruqaa;font-weight:700;src:url(../fonts/ArefRuqaa-700.woff2) format('woff2')}
+@font-face{font-family:Cairo;font-weight:900;src:url(../fonts/Cairo-900.ttf)}
+@font-face{font-family:InterD;font-weight:600;src:url(/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf)}
+@font-face{font-family:InterD;font-weight:500;src:url(/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf)}
+html,body{margin:0;background:#fff}
+svg{display:block;width:1080px;height:1350px}
+.en{font-family:InterD;font-weight:600}
+.ar{font-family:Cairo;font-weight:900;direction:rtl;unicode-bidi:embed}
+.cal{font-family:Ruqaa;font-weight:700;direction:rtl;unicode-bidi:embed}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="r1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="r2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <filter id="wf" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".08" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.3"/></filter>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="7" stroke="#0b4d32" stroke-width="1.3" opacity=".6"/></pattern>
+    <pattern id="hatchL" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="9" stroke="#0b4d32" stroke-width="1.1" opacity=".4"/></pattern>
+  </defs>
+  <g id="W" filter="url(#wf)" opacity=".6"></g>
+  <g id="H"></g>
+  <g id="L" fill="none" stroke="#0b4d32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#r1)"></g>
+  <g id="L2" fill="none" stroke="#0b4d32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#r2)" opacity=".5"></g>
+  <g id="T" fill="#0b4d32" filter="url(#ink)"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const L=$('L'),L2=$('L2'),Wg=$('W'),H=$('H'),T=$('T'),defs=document.querySelector('defs');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+let cid=0;
+function clip(d){const id='c'+(cid++);el('path',{d,'clip-rule':'evenodd'},el('clipPath',{id,clipPathUnits:'userSpaceOnUse'},defs));return `url(#${id})`}
+function grp(t='',c=''){const a={transform:t};if(c)a['clip-path']=c;return [el('g',a,L),el('g',a,L2)]}
+function P(d,x={},g){const a=Object.assign({d},x);el('path',a,g?g[0]:L);el('path',a,g?g[1]:L2)}
+function wash(d,fill,op=1,t='',c=''){const a={d,fill,opacity:op,transform:t};if(c)a['clip-path']=c;el('path',a,Wg)}
+function txt(x,y,s,o={},p=T){const e=el('text',Object.assign({x,y,'text-anchor':'middle'},o),p);e.textContent=s;return e}
+function crescent(cx,cy,r){return `M${cx+r*.35} ${cy-r} A${r} ${r} 0 1 0 ${cx+r*.35} ${cy+r} A${r*1.2} ${r*1.2} 0 0 1 ${cx+r*.35} ${cy-r} Z`}
+function spark(g,x,y,r){P(`M${x} ${y-r} L${x+r*.28} ${y-r*.28} L${x+r} ${y} L${x+r*.28} ${y+r*.28} L${x} ${y+r} L${x-r*.28} ${y+r*.28} L${x-r} ${y} L${x-r*.28} ${y-r*.28} Z`,{'stroke-width':1.8},g)}
+// sketched calligraphy: mint wash + hatch shading + double ink outline
+function cal(x,y,size,t='',c='',word='رمضان'){
+  const base={x,y,'text-anchor':'middle','font-size':size,class:'cal',transform:t};if(c)base['clip-path']=c;
+  el('text',Object.assign({},base,{fill:'#a8dfbb'}),Wg).textContent=word;
+  el('text',Object.assign({},base,{fill:'url(#hatch)'}),H).textContent=word;
+  el('text',Object.assign({},base,{fill:'none',stroke:'#0b4d32','stroke-width':Math.max(1.6,size/70)}),L).textContent=word;
+  el('text',Object.assign({},base,{fill:'none',stroke:'#0b4d32','stroke-width':1.2}),L2).textContent=word;
+}
+// decorative dots (rhombus nuqta) like calligraphy ornaments
+function nuqta(g,x,y,s=6){P(`M${x} ${y-s} L${x+s} ${y} L${x} ${y+s} L${x-s} ${y} Z`,{'stroke-width':1.6},g)}
+
+/* header */
+txt(540,96,'RAMADAN · CALLIGRAPHY',{class:'en','font-size':40,'letter-spacing':5});
+txt(540,146,'مجموعة رمضان',{class:'ar','font-size':34});
+P('M440 166 L640 166',{'stroke-width':2});
+
+/* BOX */
+const A=[180,330],B=[560,390],E=[760,310],G=[380,250],C=[560,760],D=[180,700],F=[760,670];
+wash(`M${A} L${B} L${E} L${G} Z`,'#e3f5e9',.9);
+wash(`M${B} L${E} L${F} L${C} Z`,'#a8dfbb',.45);
+const fr='matrix(1,0.1579,0,1,180,330)';
+const fc=clip('M0 0 H380 V370 H0 Z');
+cal(195,225,160,fr);
+const fg=grp(fr);
+P(crescent(300,70,30),{'stroke-width':2.6},fg); wash(crescent(300,70,30),'#ffffff',1,fr);
+spark(fg,250,50,6); spark(fg,345,120,5); nuqta(fg,70,95,7); nuqta(fg,90,118,5);
+P('M110 285 H270',{'stroke-width':1.6},fg);
+txt(190,335,'BREWTIFUL.',{class:'en','font-size':38,'letter-spacing':-.3},el('g',{transform:fr},T));
+P(`M${A} L${B} L${C} L${D} Z M${B} L${E} L${F} L${C} M${A} L${G} L${E}`);
+P(`M${A[0]} ${A[1]+28} L${B[0]} ${B[1]+28} L${E[0]} ${E[1]+28}`,{'stroke-width':1.8});
+// side: vertical calligraphy
+const sd='matrix(1,-0.4,0,1,560,390)';
+const sg=grp(sd);
+wash('M100 170 m-70 0 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0','#ffffff',1,sd);
+P('M100 170 m-70 0 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0 M100 170 m-60 0 a60 60 0 1 0 120 0 a60 60 0 1 0 -120 0',{'stroke-width':2},sg);
+for(let k=0;k<12;k++){const a=k*Math.PI/6;nuqta(sg,100+65*Math.cos(a),170+65*Math.sin(a),3)}
+cal(100,186,44,sd);
+P(crescent(104,128,10),{'stroke-width':1.8},sg);
+el('path',{d:`M${B} L${E} L${F} L${C} Z`,fill:'url(#hatchL)',stroke:'none'},H);
+// top: crescent seal
+const tg=grp('matrix(1,0.1579,1,-0.4,180,330)');
+P('M190 100 m-46 0 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0',{'stroke-width':2},tg); P(crescent(196,100,26),{'stroke-width':2.4},tg);
+P('M905 450 C900 480 860 500 790 495',{'stroke-width':1.8}); P('M800 488 L789 495 L799 503',{'stroke-width':1.8});
+txt(905,405,'علبة الهدايا',{class:'ar','font-size':24});
+
+/* CUPS */
+function cup(x0,y0,content){
+  const w=250,h=350,i=28, body=`M${x0} ${y0} L${x0+w} ${y0} L${x0+w-i} ${y0+h} L${x0+i} ${y0+h} Z`, c=clip(body);
+  content(c,x0,y0,w,h);
+  P(body); P(`M${x0+i} ${y0+h} Q${x0+w/2} ${y0+h+14} ${x0+w-i} ${y0+h}`,{'stroke-width':2});
+  P(`M${x0-10} ${y0} Q${x0+w/2} ${y0+16} ${x0+w+10} ${y0} L${x0+w+4} ${y0-22} Q${x0+w/2} ${y0-8} ${x0-4} ${y0-22} Z`);
+  P(`M${x0+14} ${y0-24} Q${x0+w/2} ${y0-62} ${x0+w-14} ${y0-24}`); P(`M${x0+w/2+30} ${y0-44} l18 0`,{'stroke-width':4});
+  el('path',{d:`M${x0+w-36} ${y0} L${x0+w} ${y0} L${x0+w-i} ${y0+h} L${x0+w-i-30} ${y0+h} Z`,fill:'url(#hatchL)',stroke:'none','clip-path':c},H);
+  P(`M${x0+w/2} ${y0+h+18} m-120 0 a120 14 0 1 0 240 0 a120 14 0 1 0 -240 0`,{'stroke-width':1.3,opacity:.55});
+}
+// cup 1: oversized calligraphy running off the cup edges
+cup(190,905,(c,x,y,w,h)=>{
+  cal(x+w/2,y+222,150,'rotate(-8 315 1110)',c);
+  const g=grp('',c); P(crescent(x+60,y+60,22),{'stroke-width':2.4},g); spark(g,x+105,y+45,5); nuqta(g,x+190,y+70,6);
+});
+txt(315,1218,'BREWTIFUL.',{class:'en','font-size':28});
+// cup 2: calligraphy medallion
+cup(650,885,(c,x,y,w,h)=>{
+  const cx=x+w/2, cy=y+150, g=grp('',c);
+  wash(`M${cx} ${cy} m-92 0 a92 92 0 1 0 184 0 a92 92 0 1 0 -184 0`,'#e3f5e9',1);
+  P(`M${cx} ${cy} m-92 0 a92 92 0 1 0 184 0 a92 92 0 1 0 -184 0 M${cx} ${cy} m-80 0 a80 80 0 1 0 160 0 a80 80 0 1 0 -160 0`,{'stroke-width':2},g);
+  for(let k=0;k<12;k++){const a=k*Math.PI/6;nuqta(g,cx+86*Math.cos(a),cy+86*Math.sin(a),4)}
+  cal(cx,cy+20,58);
+  P(crescent(cx+6,cy-58,14),{'stroke-width':2},g);
+});
+txt(775,1195,'BREWTIFUL.',{class:'en','font-size':28});
+P('M520 1000 C560 990 590 1010 610 1000',{'stroke-width':1.8}); P('M602 994 L612 999 L604 1007',{'stroke-width':1.8});
+txt(540,972,'الأكواب',{class:'ar','font-size':22});
+
+/* footer */
+[['#0b4d32',480],['#a8dfbb',540],['#ffffff',600]].forEach(([c,x])=>{el('circle',{cx:x,cy:1305,r:18,fill:c},Wg);P(`M${x} 1305 m-18 0 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0`,{'stroke-width':1.5})});
+txt(540,1272,'sketch concept 3 · Brewtiful',{class:'en','font-size':14,'font-weight':500,opacity:.7});
+window.ready=document.fonts.ready.then(()=>document.fonts.load('700 100px Ruqaa'));
+</script>
+</body>
+</html>
