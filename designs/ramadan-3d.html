@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Brewtiful | Ramadan 3D</title>
+<style>html,body{margin:0;background:#fff;overflow:hidden}canvas{display:block}</style>
+<script src="lib/three.min.js"></script>
+</head>
+<body>
+<script>
+const W=1080,H=1350, GREEN='#0b4d32', MINT='#a8dfbb', MINT2='#8fd3a8';
+
+/* ---------- 2D artwork (same motif as sketch 4, clean print version) ---------- */
+function star(c,x,y,r){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.35:r;c.lineTo(x+rr*Math.cos(a-Math.PI/2),y+rr*Math.sin(a-Math.PI/2))}c.closePath();c.fill()}
+function crescent(c,cx,cy,r){c.save();c.beginPath();c.rect(cx-r*3,cy-r*3,r*6,r*6);c.arc(cx+r*.42,cy-r*.12,r*.86,0,Math.PI*2);c.clip('evenodd');c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fill();c.restore()}
+function lantern(c,x,y,s){
+  c.strokeStyle=GREEN;c.fillStyle=GREEN;c.lineWidth=3*s;c.lineJoin='round';
+  c.beginPath();c.arc(x,y+6*s,6*s,Math.PI,0);c.stroke();
+  c.beginPath();c.moveTo(x-16*s,y+22*s);c.lineTo(x,y+8*s);c.lineTo(x+16*s,y+22*s);c.closePath();c.fill();
+  c.beginPath();const pts=[[-20,22],[20,22],[25,34],[25,74],[16,88],[-16,88],[-25,74],[-25,34]];pts.forEach(([a,b],i)=>i?c.lineTo(x+a*s,y+b*s):c.moveTo(x+a*s,y+b*s));c.closePath();
+  c.fillStyle=MINT;c.fill();c.stroke();
+  c.lineWidth=2.2*s;c.beginPath();[[-25,34,25,34],[-25,74,25,74],[0,34,0,74],[-12,34,-12,74],[12,34,12,74]].forEach(([a,b,d,e])=>{c.moveTo(x+a*s,y+b*s);c.lineTo(x+d*s,y+e*s)});c.stroke();
+  c.fillStyle=GREEN;c.beginPath();c.moveTo(x-8*s,y+88*s);c.lineTo(x,y+100*s);c.lineTo(x+8*s,y+88*s);c.closePath();c.fill();
+}
+function motif(c,cx,cy,r){
+  c.fillStyle=GREEN;crescent(c,cx,cy,r);
+  const tx=cx+r*.42, ty=cy+r*.72;                 // lower horn tip
+  c.strokeStyle=GREEN;c.lineWidth=r*.025;c.beginPath();c.moveTo(tx,ty);c.lineTo(tx,ty+r*.4);c.stroke();
+  lantern(c,tx,ty+r*.4,r/110);
+  c.fillStyle=GREEN;star(c,cx+r*1.05,cy-r*.55,r*.1);star(c,cx+r*1.35,cy-r*.05,r*.07);star(c,cx-r*.1,cy-r*1.25,r*.08);
+}
+function canvasTex(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,w,h);draw(c,w,h);
+  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+function word(c,x,y,size){c.fillStyle=GREEN;c.font=`600 ${size}px InterD`;c.textAlign='center';c.textBaseline='alphabetic';c.fillText('BREWTIFUL.',x,y)}
+
+async function main(){
+  const f=new FontFace('InterD','url(/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf)',{weight:'600'});await f.load();document.fonts.add(f);
+
+  const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(window.devicePixelRatio);renderer.setSize(W,H);
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+  document.body.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');
+  const cam=new THREE.PerspectiveCamera(28,W/H,.1,50);cam.position.set(.15,2.25,6.5);cam.lookAt(-.05,.48,0);
+
+  scene.add(new THREE.HemisphereLight(0xffffff,0xdfe9e3,.85));
+  const key=new THREE.DirectionalLight(0xfff6ea,1.35);key.position.set(2.6,4.4,3.0);key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-3;key.shadow.camera.right=3;key.shadow.camera.top=3;key.shadow.camera.bottom=-3;key.shadow.radius=9;key.shadow.bias=-.0005;scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffffff,.35);rim.position.set(-3,2,-2);scene.add(rim);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.12}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+  const paper=o=>new THREE.MeshStandardMaterial(Object.assign({color:0xffffff,roughness:.62,metalness:0},o));
+  const all=new THREE.Group();scene.add(all);
+
+  /* ----- gift box ----- */
+  const bw=1.2,bh=.95,bd=1.0;
+  const front=canvasTex(1200,950,(c,w,h)=>{motif(c,520,430,150);word(c,w/2,840,118)});
+  const side=canvasTex(1000,950,(c,w,h)=>{c.fillStyle=GREEN;star(c,300,380,22);star(c,700,560,16);star(c,520,300,12);crescent(c,520,520,70)});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),[paper({map:side}),paper(),paper(),paper(),paper({map:front}),paper()]);
+  body.position.y=bh/2;body.castShadow=true;body.receiveShadow=true;
+  const lidTop=canvasTex(1240,1040,(c,w,h)=>{c.fillStyle=GREEN;crescent(c,w/2,h/2,90)});
+  const lid=new THREE.Mesh(new THREE.BoxGeometry(bw+.04,.2,bd+.04),[paper(),paper(),paper({map:lidTop}),paper(),paper(),paper()]);
+  lid.position.y=bh-.07;lid.castShadow=true;
+  const box=new THREE.Group();box.add(body,lid);box.position.set(.12,0,-.8);box.rotation.y=-.42;all.add(box);
+
+  /* ----- cups ----- */
+  function cup(scale,pos){
+    const g=new THREE.Group(), rt=.34,rb=.255,h=1.02;
+    const tex=canvasTex(2048,820,(c,w,hh)=>{motif(c,w/2-70,300,135);word(c,w/2,700,96)});
+    const bodyM=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,96,1,true,-Math.PI,Math.PI*2),paper({map:tex,side:THREE.FrontSide}));
+    bodyM.position.y=h/2;bodyM.castShadow=true;g.add(bodyM);
+    const bottom=new THREE.Mesh(new THREE.CircleGeometry(rb,48),paper());bottom.rotation.x=Math.PI/2;bottom.position.y=.001;g.add(bottom);
+    const rimM=new THREE.Mesh(new THREE.TorusGeometry(rt+.004,.012,12,96),paper());rimM.rotation.x=Math.PI/2;rimM.position.y=h;g.add(rimM);
+    const lidBand=new THREE.Mesh(new THREE.CylinderGeometry(rt+.018,rt+.02,.06,96),paper({roughness:.35}));lidBand.position.y=h+.02;lidBand.castShadow=true;g.add(lidBand);
+    const dome=new THREE.Mesh(new THREE.CylinderGeometry(rt-.05,rt+.012,.07,96),paper({roughness:.35}));dome.position.y=h+.085;g.add(dome);
+    const sip=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.01,32),new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.8}));sip.scale.set(1.4,1,.55);sip.position.set(0,h+.122,rt-.12);g.add(sip);
+    g.scale.setScalar(scale);g.position.copy(pos);
+    const d=new THREE.Vector3().subVectors(cam.position,pos);g.rotation.y=Math.atan2(d.x,d.z);   // design faces camera
+    all.add(g);return g;
+  }
+  cup(1,new THREE.Vector3(-.88,0,.42));
+  cup(.84,new THREE.Vector3(.78,0,.72));
+
+  window.renderAt=a=>{all.rotation.y=a;renderer.render(scene,cam);return true};
+  window.renderAt(0);
+}
+window.ready=main();
+</script>
+</body>
+</html>
