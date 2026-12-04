@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Brewtiful | Ramadan Sketchbook</title>
+<style>
+@font-face{font-family:Hand;font-weight:700;src:url(../fonts/Caveat-700.woff2) format('woff2')}
+@font-face{font-family:Cairo;font-weight:700;src:url(../fonts/Cairo-700.ttf)}
+@font-face{font-family:InterD;font-weight:600;src:url(/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf)}
+html,body{margin:0;background:#fff}
+svg{display:block;width:1080px;height:1350px}
+.hand{font-family:Hand;font-weight:700}
+.en{font-family:InterD;font-weight:600}
+.ar{font-family:Cairo;font-weight:700;direction:rtl;unicode-bidi:embed}
+</style>
+<script src="lib/rough.js"></script>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="pencil" x="-2%" y="-2%" width="104%" height="104%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="4" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.3 1.25" result="grain"/>
+      <feComposite in="SourceGraphic" in2="grain" operator="in"/>
+    </filter>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".09" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter>
+  </defs>
+  <g id="paper"></g>
+  <g id="art" filter="url(#pencil)"></g>
+  <g id="type" filter="url(#ink)"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg', svg=document.getElementById('s');
+const ART=document.getElementById('art'), TYPE=document.getElementById('type'), defs=svg.querySelector('defs');
+const rc=rough.svg(svg);
+const GRAPH='#33403a', GREEN='#0b4d32', MINT='#8fd3a8';
+let seed=7;
+const base=o=>Object.assign({stroke:GRAPH,strokeWidth:1.5,roughness:1.5,bowing:1.3,seed:++seed},o);
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+function add(node,p=ART){p.appendChild(node);return node}
+function g(attrs={},p=ART){return el('g',attrs,p)}
+let cid=0; function clip(d){const id='k'+(cid++);el('path',{d},el('clipPath',{id},defs));return `url(#${id})`}
+function txt(x,y,s,o={},p=TYPE){const e=el('text',Object.assign({x,y,'text-anchor':'middle'},o),p);e.textContent=s;return e}
+// shapes
+const P=(d,o,p)=>add(rc.path(d,base(o)),p);
+const LN=(x1,y1,x2,y2,o,p)=>add(rc.line(x1,y1,x2,y2,base(o)),p);
+const ELL=(cx,cy,w,h,o,p)=>add(rc.ellipse(cx,cy,w,h,base(o)),p);
+function crescentD(cx,cy,r){return `M${cx+r*.35} ${cy-r} A${r} ${r} 0 1 0 ${cx+r*.35} ${cy+r} A${r*1.2} ${r*1.2} 0 0 1 ${cx+r*.35} ${cy-r} Z`}
+function starP(x,y,r,p){P(`M${x} ${y-r} L${x} ${y+r} M${x-r} ${y} L${x+r} ${y} M${x-r*.6} ${y-r*.6} L${x+r*.6} ${y+r*.6} M${x+r*.6} ${y-r*.6} L${x-r*.6} ${y+r*.6}`,{stroke:GREEN,strokeWidth:1.2,roughness:.8},p)}
+function lantern(x,y,s,p,string=0){
+  const k=v=>v*s;
+  if(string)P(`M${x} ${y-string} L${x} ${y}`,{strokeWidth:1,roughness:.6,stroke:GREEN},p);
+  P(`M${x-k(14)} ${y+k(16)} L${x} ${y} L${x+k(14)} ${y+k(16)} Z`,{stroke:GREEN,fill:GREEN,fillStyle:'zigzag',hachureGap:2.2,fillWeight:1.6,roughness:1},p);
+  P(`M${x-k(18)} ${y+k(16)} L${x+k(18)} ${y+k(16)} L${x+k(22)} ${y+k(28)} L${x+k(22)} ${y+k(66)} L${x+k(14)} ${y+k(78)} L${x-k(14)} ${y+k(78)} L${x-k(22)} ${y+k(66)} L${x-k(22)} ${y+k(28)} Z`,{stroke:GREEN,strokeWidth:1.6,fill:MINT,fillStyle:'hachure',hachureGap:4,fillWeight:2.4,hachureAngle:60,roughness:1.1},p);
+  P(`M${x-k(22)} ${y+k(28)} L${x+k(22)} ${y+k(28)} M${x-k(22)} ${y+k(66)} L${x+k(22)} ${y+k(66)} M${x} ${y+k(28)} L${x} ${y+k(66)} M${x-k(11)} ${y+k(28)} L${x-k(11)} ${y+k(66)} M${x+k(11)} ${y+k(28)} L${x+k(11)} ${y+k(66)}`,{stroke:GREEN,strokeWidth:1.1,roughness:.8},p);
+  P(`M${x-k(7)} ${y+k(78)} L${x} ${y+k(90)} L${x+k(7)} ${y+k(78)}`,{stroke:GREEN,strokeWidth:1.3,roughness:.8},p);
+}
+// the motif: big marker crescent + one hanging lantern + stars
+function motif(cx,cy,r,p){
+  P(crescentD(cx,cy,r),{stroke:GREEN,strokeWidth:2,fill:GREEN,fillStyle:'zigzag',hachureGap:2.4,fillWeight:2.2,hachureAngle:-35,roughness:1.2},p);
+  const tipX=cx+r*.35, tipY=cy+r;
+  lantern(tipX+r*.12,tipY+r*.35,r/120,p,r*.35);
+  starP(cx+r*.95,cy-r*.55,r*.09,p); starP(cx+r*1.25,cy-r*.05,r*.06,p); starP(cx-r*.15,cy-r*1.2,r*.07,p);
+}
+
+/* ---------- header (handwritten) ---------- */
+txt(70,92,'Brewtiful — Ramadan edition',{class:'hand','font-size':52,'text-anchor':'start',fill:GRAPH});
+txt(1010,90,'مجموعة رمضان',{class:'ar','font-size':30,'text-anchor':'start',fill:GREEN});
+P('M72 112 C300 104 520 118 640 108',{strokeWidth:1.3,roughness:1.8});
+
+/* ---------- BOX (2-point-ish perspective) ---------- */
+// corners
+const A=[120,420],B=[470,470],C=[470,800],D=[120,745],E=[640,400],F=[640,715],Gt=[300,360];
+// lid overhang points
+const lid=12, lidH=58;
+const fA=[A[0]-lid,A[1]-6],fB=[B[0],B[1]+2],fE=[E[0]+lid*.6,E[1]-4];
+// white body
+el('path',{d:`M${A} L${B} L${E} L${Gt} Z M${A} L${B} L${C} L${D} Z M${B} L${E} L${F} L${C} Z`,fill:'#fff'},ART);
+// construction lines (faint)
+[[A,[A[0]-60,A[1]-9]],[B,[B[0]+300,B[1]+44]],[E,[E[0]+120,E[1]-48]],[D,[D[0]-40,D[1]-6]]].forEach(([p,q])=>LN(...p,...q,{stroke:'#b9c4be',strokeWidth:.8,roughness:.6}));
+// faces
+P(`M${A} L${B} L${C} L${D} Z`,{strokeWidth:1.8});
+P(`M${B} L${E} L${F} L${C} Z`,{strokeWidth:1.8,fill:GRAPH,fillStyle:'hachure',hachureGap:6,fillWeight:.7,hachureAngle:-50});
+P(`M${A} L${B} L${E} L${Gt} Z`,{strokeWidth:1.8,fill:MINT,fillStyle:'hachure',hachureGap:7,fillWeight:1.6,hachureAngle:20});
+// lid band
+const along=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+const a2=along(A,D,lidH/325),b2=along(B,C,lidH/330),e2=along(E,F,lidH/315);
+P(`M${a2} L${b2} L${e2}`,{strokeWidth:1.6});
+P(`M${A} L${a2} M${B} L${b2} M${E} L${e2}`,{strokeWidth:1.2});
+// front-face artwork (perspective transform: local 350 x 330)
+const fx=`matrix(${(B[0]-A[0])/350},${(B[1]-A[1])/350},${(D[0]-A[0])/330},${(D[1]-A[1])/330},${A[0]},${A[1]})`;
+const frontArt=g({transform:fx});
+motif(150,140,60,frontArt);
+txt(175,318,'BREWTIFUL.',{class:'en','font-size':38,fill:GREEN,'letter-spacing':-.3},g({transform:fx},TYPE));
+// lid top: small crescent
+const tx=`matrix(${(B[0]-A[0])/350},${(B[1]-A[1])/350},${(Gt[0]-A[0])/200},${(Gt[1]-A[1])/200},${A[0]},${A[1]})`;
+P(crescentD(175,100,22),{stroke:GREEN,fill:GREEN,fillStyle:'zigzag',hachureGap:2.2,fillWeight:1.8,roughness:1},g({transform:tx}));
+// shadow
+P(`M${D[0]-10} ${D[1]+8} C${D[0]+120} ${D[1]+60} ${C[0]+80} ${C[1]+40} ${F[0]+30} ${F[1]+20}`,{stroke:'#9aa8a1',strokeWidth:1,roughness:2});
+
+/* ---------- CUPS ---------- */
+function cup(cx,top,bot,wt,wb,ry,artFn,label){
+  const L=cx-wt/2,R=cx+wt/2,l=cx-wb/2,r=cx+wb/2;
+  const body=`M${L} ${top} L${l} ${bot} A${wb/2} ${ry*.8} 0 0 0 ${r} ${bot} L${R} ${top} A${wt/2} ${ry} 0 0 0 ${L} ${top} Z`;
+  el('path',{d:body,fill:'#fff'},ART);
+  el('path',{d:`M${L-10} ${top} A${wt/2+10} ${ry+4} 0 0 1 ${R+10} ${top} L${R+6} ${top-24} A${wt/2+6} ${ry} 0 0 0 ${L-6} ${top-24} Z`,fill:'#fff'},ART);
+  const art=g({'clip-path':clip(body)}); artFn(art,cx,top,bot,wt,wb,ry);
+  // shading strip on right
+  P(`M${R-wt*.2} ${top+ry*.6} L${r-wb*.2} ${bot+ry*.6} L${r} ${bot} L${R} ${top} Z`,{stroke:'none',fill:GRAPH,fillStyle:'hachure',hachureGap:5,fillWeight:.6,hachureAngle:-70},g({'clip-path':clip(body)}));
+  P(`M${L} ${top} L${l} ${bot}`,{strokeWidth:1.8}); P(`M${R} ${top} L${r} ${bot}`,{strokeWidth:1.8});
+  P(`M${l} ${bot} A${wb/2} ${ry*.8} 0 0 0 ${r} ${bot}`,{strokeWidth:1.8});
+  // lid
+  ELL(cx,top,wt+20,ry*2+8,{strokeWidth:1.6});
+  P(`M${L-6} ${top} L${L-2} ${top-24} M${R+6} ${top} L${R+2} ${top-24}`,{strokeWidth:1.5});
+  P(`M${L-2} ${top-24} A${wt/2+2} ${ry} 0 0 1 ${R+2} ${top-24}`,{strokeWidth:1.6});
+  P(`M${L+10} ${top-26} C${L+30} ${top-62} ${R-30} ${top-62} ${R-10} ${top-26}`,{strokeWidth:1.5});
+  ELL(cx+wt*.22,top-44,18,7,{strokeWidth:1.2});
+  // base shadow
+  P(`M${l-20} ${bot+ry} C${cx} ${bot+ry*2.2} ${r+60} ${bot+ry*1.6} ${r+80} ${bot+ry*.6}`,{stroke:'#9aa8a1',strokeWidth:1,roughness:2});
+}
+// curved BREWTIFUL following the cup's ellipse
+function cupText(cx,y,w,ry,size){
+  const id='tp'+(cid++);
+  el('path',{id,d:`M${cx-w/2} ${y} A${w/2} ${ry} 0 0 0 ${cx+w/2} ${y}`,fill:'none'},defs);
+  const t=el('text',{class:'en','font-size':size,fill:GREEN,'letter-spacing':-.2},TYPE);
+  const tp=el('textPath',{href:'#'+id,startOffset:'50%','text-anchor':'middle'},t); tp.textContent='BREWTIFUL.';
+}
+cup(770,470,830,230,172,26,(p,cx,top,bot,wt)=>{ motif(cx-30,top+105,60,p); });
+cupText(770,752,212,22,30);
+cup(950,690,980,180,136,20,(p,cx,top)=>{ motif(cx+18,top+80,44,p); });
+cupText(950,925,166,16,22);
+
+/* ---------- flat wrap (print) ---------- */
+const wx=110,wy=1000;
+const wrap=`M${wx} ${wy} Q${wx+230} ${wy-48} ${wx+460} ${wy} L${wx+430} ${wy+200} Q${wx+230} ${wy+160} ${wx+30} ${wy+200} Z`;
+el('path',{d:wrap,fill:'#fff'},ART);
+const wa=g({'clip-path':clip(wrap)});
+motif(wx+150,wy+60,52,wa); starP(wx+330,wy+40,6,wa); starP(wx+390,wy+110,5,wa);
+P(wrap,{strokeWidth:1.6});
+LN(wx+230,wy-30,wx+230,wy+176,{stroke:'#b9c4be',strokeWidth:.8,strokeLineDash:[6,6]});
+txt(wx+330,wy+160,'BREWTIFUL.',{class:'en','font-size':30,fill:GREEN});
+txt(wx+230,wy+250,'cup wrap · print file',{class:'hand','font-size':30,fill:GRAPH});
+
+/* ---------- notes ---------- */
+txt(300,300,'gift box — 5 pouches + 5 cups',{class:'hand','font-size':30,fill:GRAPH});
+P('M310 312 C330 330 330 345 318 362',{strokeWidth:1.2}); P('M310 352 L318 364 L327 353',{strokeWidth:1.2});
+txt(860,385,'8oz cups',{class:'hand','font-size':30,fill:GRAPH});
+txt(770,1040,'only BREWTIFUL. on the cups',{class:'hand','font-size':30,fill:GREEN});
+txt(770,1078,'dark green marker + mint',{class:'hand','font-size':26,fill:GRAPH});
+// swatches
+[[GREEN,'#0b4d32'],[MINT,'mint'],['#ffffff','white']].forEach(([c,l],i)=>{
+  const x=700+i*110,y=1170;
+  ELL(x,y,64,64,{fill:c,fillStyle:c==='#ffffff'?'hachure':'zigzag',hachureGap:c==='#ffffff'?40:2.4,fillWeight:2,strokeWidth:1.4});
+  txt(x,y+62,l,{class:'hand','font-size':24,fill:GRAPH});
+});
+txt(1010,1310,'sketch 4',{class:'hand','font-size':22,'text-anchor':'end',fill:'#8a9690'});
+window.ready=document.fonts.ready.then(()=>Promise.all([document.fonts.load('700 30px Hand'),document.fonts.load('600 30px InterD')]));
+</script>
+</body>
+</html>
