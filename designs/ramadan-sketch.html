@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Brewtiful | Ramadan Collection Sketch</title>
+<style>
+@font-face{font-family:Cairo;font-weight:700;src:url(../fonts/Cairo-700.ttf)}
+@font-face{font-family:Cairo;font-weight:900;src:url(../fonts/Cairo-900.ttf)}
+@font-face{font-family:InterD;font-weight:600;src:local('Inter Display SemiBold'),url(/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf)}
+@font-face{font-family:InterD;font-weight:500;src:local('Inter Display Medium'),url(/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf)}
+html,body{margin:0;background:#fff}
+svg{display:block;width:1080px;height:1350px}
+.ar{font-family:Cairo;font-weight:900;direction:rtl;unicode-bidi:embed}
+.en{font-family:InterD;font-weight:600}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="r1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+    <filter id="r2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="wash" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="12"/></filter>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="1" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.4"/></filter>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="9" stroke="#0b4d32" stroke-width="1.3" opacity=".55"/></pattern>
+    <clipPath id="cupA"><path d="M650 885 L900 885 L872 1235 L678 1235 Z"/></clipPath>
+    <clipPath id="cupB"><path d="M190 905 L440 905 L412 1255 L218 1255 Z"/></clipPath>
+  </defs>
+  <g id="washes" filter="url(#wash)" opacity=".5"></g>
+  <g id="lines" fill="none" stroke="#0b4d32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#r1)"></g>
+  <g id="lines2" fill="none" stroke="#0b4d32" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#r2)" opacity=".55"></g>
+  <g id="type" fill="#0b4d32" filter="url(#ink)"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const L=$('lines'), L2=$('lines2'), Wg=$('washes'), T=$('type');
+function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+// draw a path in both sketch layers (double-line pencil feel)
+function P(d,extra={},g){const a=Object.assign({d},extra);el('path',a,g?g[0]:L);el('path',a,g?g[1]:L2)}
+function grp(t,clip){const a=el('g',{transform:t||'' ,...(clip?{'clip-path':clip}:{})},L),b=el('g',{transform:t||'',...(clip?{'clip-path':clip}:{})},L2);return [a,b]}
+function txt(x,y,s,o={},p=T){const e=el('text',Object.assign({x,y,'text-anchor':'middle'},o),p);e.textContent=s;return e}
+function wash(d,fill='#a8dfbb',op=1,t=''){el('path',{d,fill,opacity:op,transform:t},Wg)}
+
+// lantern (fanous) centred at x, top y, scale s
+function lantern(g,x,y,s=1,str=0){
+  const k=v=>v*s;
+  if(str) P(`M${x} ${y-str} L${x} ${y}`,{},g);
+  P(`M${x-k(6)} ${y+k(6)} a${k(6)} ${k(6)} 0 1 1 ${k(12)} 0`,{},g);                       // ring
+  P(`M${x-k(16)} ${y+k(22)} L${x} ${y+k(6)} L${x+k(16)} ${y+k(22)} Z`,{},g);            // cap
+  P(`M${x-k(20)} ${y+k(22)} L${x+k(20)} ${y+k(22)} L${x+k(24)} ${y+k(34)} L${x+k(24)} ${y+k(74)} L${x+k(16)} ${y+k(88)} L${x-k(16)} ${y+k(88)} L${x-k(24)} ${y+k(74)} L${x-k(24)} ${y+k(34)} Z`,{},g);
+  P(`M${x-k(24)} ${y+k(34)} L${x+k(24)} ${y+k(34)} M${x-k(24)} ${y+k(74)} L${x+k(24)} ${y+k(74)} M${x} ${y+k(34)} L${x} ${y+k(74)} M${x-k(12)} ${y+k(34)} Q${x-k(16)} ${y+k(54)} ${x-k(12)} ${y+k(74)} M${x+k(12)} ${y+k(34)} Q${x+k(16)} ${y+k(54)} ${x+k(12)} ${y+k(74)}`,{'stroke-width':2},g);
+  P(`M${x-k(8)} ${y+k(88)} L${x} ${y+k(100)} L${x+k(8)} ${y+k(88)}`,{},g);
+  return {x,y,s};
+}
+function lanternWash(x,y,s=1,t=''){const k=v=>v*s;wash(`M${x-k(22)} ${y+k(34)} L${x+k(22)} ${y+k(34)} L${x+k(22)} ${y+k(74)} L${x-k(22)} ${y+k(74)} Z`,'#f3d27a',.9,t)}
+function star(g,x,y,r=10){P(`M${x} ${y-r} L${x+r*.3} ${y-r*.3} L${x+r} ${y} L${x+r*.3} ${y+r*.3} L${x} ${y+r} L${x-r*.3} ${y+r*.3} L${x-r} ${y} L${x-r*.3} ${y-r*.3} Z`,{'stroke-width':2},g)}
+// crescent moon character with sleepy face
+function moon(g,x,y,r=60,face=true){
+  P(`M${x+r*.35} ${y-r} A${r} ${r} 0 1 0 ${x+r*.35} ${y+r} A${r*1.2} ${r*1.2} 0 0 1 ${x+r*.35} ${y-r} Z`,{},g);
+  if(face){P(`M${x-r*.62} ${y-r*.12} q${r*.1} ${-r*.1} ${r*.2} 0 M${x-r*.3} ${y-r*.12} q${r*.1} ${-r*.1} ${r*.2} 0 M${x-r*.55} ${y+r*.2} q${r*.17} ${r*.15} ${r*.34} 0`,{'stroke-width':2.4},g)}
+}
+function moonWash(x,y,r,t=''){wash(`M${x+r*.35} ${y-r} A${r} ${r} 0 1 0 ${x+r*.35} ${y+r} A${r*1.2} ${r*1.2} 0 0 1 ${x+r*.35} ${y-r} Z`,'#f3d27a',.95,t)}
+function bean(g,x,y,r=40,face=true,rot=-15){
+  const h=grp(`rotate(${rot} ${x} ${y})`);const gg=g?[el('g',{transform:`rotate(${rot} ${x} ${y})`},g[0]),el('g',{transform:`rotate(${rot} ${x} ${y})`},g[1])]:h;
+  P(`M${x} ${y-r} C${x+r*.8} ${y-r} ${x+r*.8} ${y+r} ${x} ${y+r} C${x-r*.8} ${y+r} ${x-r*.8} ${y-r} ${x} ${y-r} Z`,{},gg);
+  P(`M${x+r*.05} ${y-r*.9} C${x-r*.3} ${y-r*.4} ${x+r*.3} ${y-r*.1} ${x-r*.05} ${y+r*.2}`,{'stroke-width':2},gg);
+  if(face)P(`M${x-r*.28} ${y+r*.25} q${r*.08} ${-r*.08} ${r*.16} 0 M${x+r*.1} ${y+r*.25} q${r*.08} ${-r*.08} ${r*.16} 0 M${x-r*.18} ${y+r*.5} q${r*.13} ${r*.12} ${r*.26} 0`,{'stroke-width':2},gg);
+}
+
+/* ================= HEADER ================= */
+txt(540,96,'RAMADAN COLLECTION',{class:'en','font-size':44,'letter-spacing':6});
+txt(540,150,'مجموعة رمضان',{class:'ar','font-size':40});
+P('M430 172 L650 172',{'stroke-width':2.2});
+star(null,190,82,10); star(null,890,82,10);
+
+/* ================= BOX ================= */
+// faces
+const A=[180,330],B=[560,390],E=[760,310],G=[380,250],C=[560,760],D=[180,700],F=[760,670];
+wash(`M${A} L${B} L${C} L${D} Z`,'#ffffff',1);
+wash(`M${B} L${E} L${F} L${C} Z`,'#a8dfbb',.55);
+wash(`M${A} L${B} L${E} L${G} Z`,'#e3f5e9',.8);
+P(`M${A} L${B} L${C} L${D} Z M${B} L${E} L${F} L${C} M${A} L${G} L${E}`);
+el('path',{d:`M${B} L${E} L${F} L${C} Z`,fill:'url(#hatch)',stroke:'none'},L);
+// lid lip line
+P(`M${A[0]} ${A[1]+34} L${B[0]} ${B[1]+34} L${E[0]} ${E[1]+34}`,{'stroke-width':2});
+// top face: ribbon + crescent seal
+const topM='matrix(1,0.1579,1,-0.4,180,330)';
+const tg=grp(topM);
+P('M0 100 L380 100 M190 0 L190 200',{'stroke-width':2.4},tg);
+P('M175 85 h30 v30 h-30 Z',{'stroke-width':2},tg);
+// front face artwork
+const fr='matrix(1,0.1579,0,1,180,330)', fg=grp(fr);
+P('M95 34 L95 54 M190 34 L190 82 M285 34 L285 64',{'stroke-width':1.6},fg);
+lantern(fg,95,54,.62); lantern(fg,190,82,.78); lantern(fg,285,64,.62);
+star(fg,40,70,7); star(fg,345,104,7); star(fg,140,150,5); star(fg,250,40,5);
+const ft=el('g',{transform:fr},T);
+txt(190,246,'BREWTIFUL.',{class:'en','font-size':44,'letter-spacing':-.5},ft);
+txt(190,296,'رمضان كريم',{class:'ar','font-size':32},ft);
+txt(190,334,'where flavor stays',{class:'en','font-size':15,'font-weight':500,'letter-spacing':1},ft);
+['M73 70 L117 70 L117 98 L73 98 Z','M163 103 L217 103 L217 140 L163 140 Z','M263 80 L307 80 L307 108 L263 108 Z'].forEach(d=>wash(d,'#f3d27a',.9,fr));
+// side face: moon + vertical text
+const sd='matrix(1,-0.4,0,1,560,390)', sg=grp(sd);
+moon(sg,100,110,46,true); moonWash(100,110,46,sd);
+const st=el('g',{transform:sd},T);
+txt(100,235,'DECAF',{class:'en','font-size':40},st);
+txt(100,270,'good coffee · good nights',{class:'en','font-size':11,'font-weight':500},st);
+// annotation
+P('M905 450 C900 480 860 500 790 495',{'stroke-width':1.8}); P('M800 488 L789 495 L799 503',{'stroke-width':1.8});
+txt(905,405,'علبة هدايا',{class:'ar','font-size':24});
+txt(905,432,'٥ أظرف + ٥ أكواب',{class:'ar','font-size':17,'font-weight':700});
+
+/* ================= CUP A (characters) ================= */
+function cup(x0,y0,clip,content){
+  const w=250,h=350,inset=28;
+  wash(`M${x0} ${y0} L${x0+w} ${y0} L${x0+w-inset} ${y0+h} L${x0+inset} ${y0+h} Z`,'#ffffff',1);
+  const g=grp('',`url(#${clip})`); content(g);
+  P(`M${x0} ${y0} L${x0+w} ${y0} L${x0+w-inset} ${y0+h} L${x0+inset} ${y0+h} Z`);
+  P(`M${x0+inset} ${y0+h} Q${x0+w/2} ${y0+h+14} ${x0+w-inset} ${y0+h}`,{'stroke-width':2});
+  // lid
+  P(`M${x0-10} ${y0} Q${x0+w/2} ${y0+16} ${x0+w+10} ${y0} L${x0+w+4} ${y0-22} Q${x0+w/2} ${y0-8} ${x0-4} ${y0-22} Z`);
+  P(`M${x0+14} ${y0-24} Q${x0+w/2} ${y0-62} ${x0+w-14} ${y0-24}`);
+  P(`M${x0+w/2+30} ${y0-44} l18 0`,{'stroke-width':4});
+  el('path',{d:`M${x0+w-40} ${y0} L${x0+w} ${y0} L${x0+w-inset} ${y0+h} L${x0+w-inset-34} ${y0+h} Z`,fill:'url(#hatch)',stroke:'none','clip-path':`url(#${clip})`},L);
+  P(`M${x0+w/2} ${y0+h+18} m-120 0 a120 14 0 1 0 240 0 a120 14 0 1 0 -240 0`,{'stroke-width':1.4,opacity:.6});
+}
+cup(650,885,'cupA',g=>{
+  moon(g,705,1010,48,true); moonWash(705,1010,48);
+  // moon arm holding a lantern
+  P('M742 1040 Q770 1060 790 1050',{'stroke-width':2.4},g);
+  lantern(g,792,1050,.5); lanternWash(792,1050,.5);
+  bean(g,835,985,30,true,-12); wash('M835 955 C859 955 859 1015 835 1015 C811 1015 811 955 835 955 Z','#c48a5a',.75,'rotate(-12 835 985)');
+  star(g,690,935,6); star(g,860,930,5); star(g,770,950,4);
+});
+const ca=el('g',{},T);
+txt(775,1140,'رمضان كريم',{class:'ar','font-size':30},ca);
+txt(775,1172,'BREWTIFUL.',{class:'en','font-size':20},ca);
+txt(775,1196,'good coffee · good nights',{class:'en','font-size':11,'font-weight':500},ca);
+
+/* ================= CUP B (lantern pattern) ================= */
+cup(190,905,'cupB',g=>{
+  [[230,905,35],[290,905,65],[350,905,45],[410,905,75]].forEach(([x,y,l],i)=>{lantern(g,x,y+l,.48,l);lanternWash(x,y+l,.48)});
+  star(g,260,1040,5); star(g,380,1050,6); star(g,320,1010,4);
+});
+const cb=el('g',{},T);
+txt(315,1120,'BREWTIFUL.',{class:'en','font-size':30},cb);
+txt(315,1160,'سحورك ديكاف',{class:'ar','font-size':24},cb);
+txt(315,1192,'where flavor stays',{class:'en','font-size':12,'font-weight':500},cb);
+
+// annotations for cups
+P('M520 1000 C560 990 590 1010 610 1000',{'stroke-width':1.8}); P('M602 994 L612 999 L604 1007',{'stroke-width':1.8});
+txt(540,972,'كوب ٨ أونص',{class:'ar','font-size':22});
+/* ================= FOOTER: palette ================= */
+[['#0b4d32',420],['#16794a',480],['#a8dfbb',540],['#f3d27a',600],['#ffffff',660]].forEach(([c,x])=>{el('circle',{cx:x,cy:1305,r:18,fill:c},Wg);P(`M${x} 1305 m-18 0 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0`,{'stroke-width':1.6})});
+txt(540,1272,'sketch concept · Brewtiful',{class:'en','font-size':14,'font-weight':500,opacity:.7});
+window.ready=document.fonts.ready;
+</script>
+</body>
+</html>
