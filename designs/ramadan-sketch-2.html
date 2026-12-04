@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Brewtiful | Ramadan Mashrabiya Sketch</title>
+<style>
+@font-face{font-family:Cairo;font-weight:900;src:url(../fonts/Cairo-900.ttf)}
+@font-face{font-family:InterD;font-weight:600;src:url(/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf)}
+@font-face{font-family:InterD;font-weight:500;src:url(/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf)}
+html,body{margin:0;background:#fff}
+svg{display:block;width:1080px;height:1350px}
+.en{font-family:InterD;font-weight:600}
+.ar{font-family:Cairo;font-weight:900;direction:rtl;unicode-bidi:embed}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="r1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="r2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <filter id="wf" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="10"/></filter>
+    <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".08" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.3"/></filter>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="9" stroke="#0b4d32" stroke-width="1.2" opacity=".45"/></pattern>
+  </defs>
+  <g id="W" filter="url(#wf)" opacity=".55"></g>
+  <g id="L" fill="none" stroke="#0b4d32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#r1)"></g>
+  <g id="L2" fill="none" stroke="#0b4d32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#r2)" opacity=".5"></g>
+  <g id="T" fill="#0b4d32" filter="url(#ink)"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const L=$('L'),L2=$('L2'),Wg=$('W'),T=$('T'),defs=document.querySelector('defs');
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+let cid=0;
+function clip(d){const id='c'+(cid++);el('path',{d,'clip-rule':'evenodd'},el('clipPath',{id,clipPathUnits:'userSpaceOnUse'},defs));return `url(#${id})`}
+function grp(t='',c=''){const a={transform:t};if(c)a['clip-path']=c;return [el('g',a,L),el('g',a,L2)]}
+function P(d,x={},g){const a=Object.assign({d},x);el('path',a,g?g[0]:L);el('path',a,g?g[1]:L2)}
+function wash(d,fill,op=1,t='',c=''){const a={d,fill,opacity:op,transform:t};if(c)a['clip-path']=c;el('path',a,Wg)}
+function txt(x,y,s,o={},p=T){const e=el('text',Object.assign({x,y,'text-anchor':'middle'},o),p);e.textContent=s;return e}
+
+// 8-point star (khatam) lattice
+function star8(cx,cy,r){const a=[],b=[];for(let i=0;i<4;i++){const t1=i*Math.PI/2+Math.PI/4,t2=i*Math.PI/2;a.push([cx+r*Math.cos(t1),cy+r*Math.sin(t1)]);b.push([cx+r*Math.cos(t2),cy+r*Math.sin(t2)])}
+  return 'M'+a.map(p=>p.join(' ')).join(' L')+' Z M'+b.map(p=>p.join(' ')).join(' L')+' Z'}
+function lattice(g,x0,y0,x1,y1,s=44,w=1.7){let d='';
+  for(let y=y0;y<=y1+s;y+=s)for(let x=x0;x<=x1+s;x+=s){d+=star8(x,y,s*.34)+' ';
+    d+=`M${x+s*.34} ${y} L${x+s*.66} ${y} M${x} ${y+s*.34} L${x} ${y+s*.66} `;   // connectors
+    d+=`M${x+s/2} ${y+s/2-s*.14} L${x+s/2+s*.14} ${y+s/2} L${x+s/2} ${y+s/2+s*.14} L${x+s/2-s*.14} ${y+s/2} Z `}; // small diamond
+  P(d,{'stroke-width':w},g)}
+// pointed arch (window) — base centre bx, base y by, half width hw, height h
+function arch(bx,by,hw,h){const sy=by-h+hw*1.2;return `M${bx-hw} ${by} L${bx-hw} ${sy} Q${bx-hw} ${by-h+hw*.25} ${bx} ${by-h} Q${bx+hw} ${by-h+hw*.25} ${bx+hw} ${sy} L${bx+hw} ${by} Z`}
+function crescent(cx,cy,r){return `M${cx+r*.35} ${cy-r} A${r} ${r} 0 1 0 ${cx+r*.35} ${cy+r} A${r*1.2} ${r*1.2} 0 0 1 ${cx+r*.35} ${cy-r} Z`}
+function spark(g,x,y,r){P(`M${x} ${y-r} L${x+r*.28} ${y-r*.28} L${x+r} ${y} L${x+r*.28} ${y+r*.28} L${x} ${y+r} L${x-r*.28} ${y+r*.28} L${x-r} ${y} L${x-r*.28} ${y-r*.28} Z`,{'stroke-width':1.8},g)}
+
+/* ---------- header ---------- */
+txt(540,96,'RAMADAN · MASHRABIYA',{class:'en','font-size':40,'letter-spacing':5});
+txt(540,146,'مجموعة رمضان',{class:'ar','font-size':34});
+P('M440 166 L640 166',{'stroke-width':2});
+
+/* ---------- BOX ---------- */
+const A=[180,330],B=[560,390],E=[760,310],G=[380,250],C=[560,760],D=[180,700],F=[760,670];
+wash(`M${A} L${B} L${E} L${G} Z`,'#e3f5e9',.9);
+wash(`M${B} L${E} L${F} L${C} Z`,'#a8dfbb',.5);
+// front face (local 380x370)
+const fr='matrix(1,0.1579,0,1,180,330)';
+const archD=arch(190,250,92,215);
+const frontClip=clip(`M0 0 H380 V370 H0 Z`);
+const outsideArch=clip(`M0 0 H380 V270 H0 Z ${arch(190,250,92,215)}`);
+// lattice around the arch (even-odd via separate clip): draw lattice in top area, then white arch over it
+const fgPat=grp(fr,clip(`M0 0 H380 V268 H0 Z ${archD}`));
+lattice(fgPat,-10,-10,390,280,40,1.6);
+wash(archD,'#0b4d32',.2,fr,clip(`${archD} ${crescent(212,120,40)}`));
+const fg=grp(fr);
+P(archD,{'stroke-width':3.2},fg);
+P(arch(190,250,80,200),{'stroke-width':1.6},fg);
+P(crescent(212,120,40),{'stroke-width':2.8},fg);
+spark(fg,150,90,7); spark(fg,170,170,5); spark(fg,245,190,4);
+P('M0 268 H380',{'stroke-width':2.2},fg);
+const ft=el('g',{transform:fr},T);
+txt(190,330,'BREWTIFUL.',{class:'en','font-size':50,'letter-spacing':-.5},ft);
+// box outline
+P(`M${A} L${B} L${C} L${D} Z M${B} L${E} L${F} L${C} M${A} L${G} L${E}`);
+P(`M${A[0]} ${A[1]+30} L${B[0]} ${B[1]+30} L${E[0]} ${E[1]+30}`,{'stroke-width':1.8});
+// side face lattice
+const sd='matrix(1,-0.4,0,1,560,390)';
+lattice(grp(sd,clip('M0 0 H200 V370 H0 Z')),-10,-10,210,380,40,1.5);
+el('path',{d:`M${B} L${E} L${F} L${C} Z`,fill:'url(#hatch)',stroke:'none'},L);
+// top: small lattice border + crescent seal
+const tp='matrix(1,0.1579,1,-0.4,180,330)';const tg=grp(tp);
+P('M20 20 H360 V180 H20 Z',{'stroke-width':1.8},tg);
+P(crescent(190,100,26),{'stroke-width':2.4},tg);
+// label
+P('M905 450 C900 480 860 500 790 495',{'stroke-width':1.8}); P('M800 488 L789 495 L799 503',{'stroke-width':1.8});
+txt(905,405,'علبة الهدايا',{class:'ar','font-size':24});
+
+/* ---------- CUPS ---------- */
+function cup(x0,y0,content){
+  const w=250,h=350,i=28, body=`M${x0} ${y0} L${x0+w} ${y0} L${x0+w-i} ${y0+h} L${x0+i} ${y0+h} Z`, c=clip(body);
+  content(c,x0,y0,w,h);
+  P(body); P(`M${x0+i} ${y0+h} Q${x0+w/2} ${y0+h+14} ${x0+w-i} ${y0+h}`,{'stroke-width':2});
+  P(`M${x0-10} ${y0} Q${x0+w/2} ${y0+16} ${x0+w+10} ${y0} L${x0+w+4} ${y0-22} Q${x0+w/2} ${y0-8} ${x0-4} ${y0-22} Z`);
+  P(`M${x0+14} ${y0-24} Q${x0+w/2} ${y0-62} ${x0+w-14} ${y0-24}`); P(`M${x0+w/2+30} ${y0-44} l18 0`,{'stroke-width':4});
+  el('path',{d:`M${x0+w-38} ${y0} L${x0+w} ${y0} L${x0+w-i} ${y0+h} L${x0+w-i-32} ${y0+h} Z`,fill:'url(#hatch)',stroke:'none','clip-path':c},L);
+  P(`M${x0+w/2} ${y0+h+18} m-120 0 a120 14 0 1 0 240 0 a120 14 0 1 0 -240 0`,{'stroke-width':1.3,opacity:.55});
+}
+// cup 1: tall mashrabiya window with crescent
+cup(190,905,(c,x,y,w,h)=>{
+  const cx=x+w/2, ad=arch(cx,y+h-118,62,200);
+  const yb=y+h-118, i2=28*(h-118)/h;
+  const top=`M${x} ${y} L${x+w} ${y} L${x+w-i2} ${yb} L${x+i2} ${yb} Z`;
+  const g=grp('',clip(`${top} ${ad}`)); lattice(g,x-20,y-10,x+w+20,yb+10,36,1.4);
+  wash(ad,'#0b4d32',.18,'',clip(`${ad} ${crescent(cx+12,y+150,26)}`));
+  const g2=grp('',c); P(ad,{'stroke-width':2.6},g2); P(crescent(cx+12,y+150,26),{'stroke-width':2.4},g2); spark(g2,cx-20,y+120,5); spark(g2,cx-8,y+190,4);
+  P(`M${x} ${y+h-118} H${x+w}`,{'stroke-width':2},g2);
+});
+txt(315,1196,'BREWTIFUL.',{class:'en','font-size':30});
+// cup 2: lattice band + rising crescent
+cup(650,885,(c,x,y,w,h)=>{
+  const xl=t=>x+28*t/h, xr=t=>x+w-28*t/h;
+  const band=`M${xl(190)} ${y+190} L${xr(190)} ${y+190} L${xr(300)} ${y+300} L${xl(300)} ${y+300} Z`;
+  wash(band,'#a8dfbb',.55);
+  const g=grp('',clip(band)); lattice(g,x-20,y+180,x+w+20,y+310,36,1.4);
+  const g2=grp('',c); P(`M${xl(190)} ${y+190} L${xr(190)} ${y+190} M${xl(300)} ${y+300} L${xr(300)} ${y+300}`,{'stroke-width':2.2},g2);
+  P(crescent(x+w/2+10,y+90,36),{'stroke-width':2.6},g2); spark(g2,x+w/2-40,y+70,6); spark(g2,x+w/2+60,y+130,4);
+});
+txt(775,1048,'BREWTIFUL.',{class:'en','font-size':30});
+P('M520 1000 C560 990 590 1010 610 1000',{'stroke-width':1.8}); P('M602 994 L612 999 L604 1007',{'stroke-width':1.8});
+txt(540,972,'الأكواب',{class:'ar','font-size':22});
+
+/* ---------- footer ---------- */
+[['#0b4d32',450],['#16794a',510],['#a8dfbb',570],['#ffffff',630]].forEach(([c,x])=>{el('circle',{cx:x,cy:1305,r:18,fill:c},Wg);P(`M${x} 1305 m-18 0 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0`,{'stroke-width':1.5})});
+txt(540,1272,'sketch concept 2 · Brewtiful',{class:'en','font-size':14,'font-weight':500,opacity:.7});
+window.ready=document.fonts.ready;
+</script>
+</body>
+</html>
