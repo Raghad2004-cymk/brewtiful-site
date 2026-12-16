@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو طيّة</title>
+<meta name="claude:search" content="An Arabic packaging design studio website. Pick a tuck-end box or a paper cup, set its size in millimetres, add a brand name, logo, colours and a pattern, and watch a 3D model fold from a flat sheet into the finished package. Switch to the flat dieline with cut and fold lines to copy as SVG for the printer. Like an online packaging mockup and dieline generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f0ea,#121216);--ink:light-dark(#16161b,#f1efe9);--mute:light-dark(#5f5d66,#a9a7b0);
+--panel:light-dark(#ffffff,#1c1c22);--line:light-dark(#e2ddd3,#2d2d35);--stage:light-dark(#e6e1d7,#23232a);
+--blue:light-dark(#2440d8,#7d8fff);--kraft:#c9a273;--chip:light-dark(#efebe3,#26262d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alexandria,"IBM Plex Sans Arabic",sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:520px){.badge{display:none}}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(40px,6vw,80px)}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px Alexandria,sans-serif;text-decoration:none;color:inherit}
+.logo svg{width:32px;height:32px}
+.nav nav{display:flex;gap:4px;margin-inline-start:auto;overflow-x:auto}
+.nav nav a{color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:10px;white-space:nowrap}
+.nav nav a:hover{color:var(--ink);background:var(--chip)}
+.cta{background:var(--ink);color:var(--bg);border:0;border-radius:12px;height:44px;padding-inline:18px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+@media(max-width:700px){.nav nav{display:none}.nav .cta{margin-inline-start:auto}}
+
+/* hero / editor */
+.hero{padding-top:22px;padding-bottom:40px}
+.hero h1{font-size:clamp(30px,4.4vw,50px);max-width:20ch}
+.hero p.lead{color:var(--mute);margin:10px 0 20px;max-width:58ch;font-size:17px}
+.editor{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:stretch}
+@media(max-width:900px){.editor{grid-template-columns:1fr}.editor .stage{order:-1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:16px;max-height:720px;overflow:auto}
+@media(max-width:900px){.panel{max-height:none}}
+.grp h3{font:600 14px "IBM Plex Sans Arabic",sans-serif;color:var(--mute);margin:0 0 8px}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;height:40px;border:0;background:none;border-radius:9px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0002}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:4px 12px;border:1px solid var(--line);background:none;border-radius:18px;font-size:14px}
+.chips button:hover{border-color:var(--ink)}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input[type=number],input[type=text]{width:100%;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding-inline:10px;font-size:16px;color:var(--ink)}
+input[type=number]{direction:ltr;text-align:center}
+.unit{font-size:12px;color:var(--mute)}
+.cols{display:flex;gap:8px;flex-wrap:wrap}
+.cols label{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:12px;padding:4px 10px 4px 4px;min-height:44px}
+input[type=color]{width:34px;height:34px;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
+.pal{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pal button{width:44px;height:30px;border-radius:8px;border:1px solid var(--line);padding:0;overflow:hidden;display:flex}
+.pal button i{flex:1}
+.up{display:flex;gap:8px;align-items:center}
+.up label{flex:1;height:44px;border:1.5px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:14px;color:var(--mute)}
+.up label:hover{border-color:var(--ink);color:var(--ink)}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.ghost{height:44px;padding-inline:14px;border:1px solid var(--line);background:none;border-radius:12px;font-size:14px}
+.ghost:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.texts{display:grid;gap:8px}
+
+.stage{position:relative;background:var(--stage);border-radius:20px;overflow:hidden;min-height:560px}
+@media(max-width:900px){.stage{min-height:0;height:min(62vh,560px)}}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+.top{position:absolute;top:12px;inset-inline:12px;display:flex;justify-content:space-between;gap:8px;z-index:3;pointer-events:none}
+.top>*{pointer-events:auto}
+.top .seg{background:color-mix(in srgb,var(--panel) 85%,transparent);backdrop-filter:blur(6px)}
+.top .seg button{padding-inline:14px;flex:none}
+.badge{background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mute);display:flex;align-items:center}
+.foldbar{position:absolute;bottom:12px;inset-inline:12px;z-index:3;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(6px);border-radius:16px;padding:6px 10px}
+.play{width:44px;height:44px;border-radius:12px;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.play svg{width:18px;height:18px;fill:currentColor}
+input[type=range]{flex:1;accent-color:var(--blue);height:44px}
+.pct{font-size:13px;color:var(--mute);min-width:70px;text-align:center}
+.icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none;display:grid;place-items:center;flex:none}
+.icon[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.flat{position:absolute;inset:0;z-index:2;background:var(--stage);display:none;flex-direction:column;padding:64px 14px 74px}
+.flat.on{display:flex}
+.flat .svgbox{flex:1;display:grid;place-items:center;min-height:0}
+.flat svg{width:100%;height:100%}
+.flat .info{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:14px;color:var(--mute);padding-top:8px}
+.legend{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:22px;border-top:2px solid var(--ink)}
+.legend i.d{border-top:2px dashed var(--blue)}
+.hint{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:3;background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:14px;font-size:13px;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.hint.off{opacity:0}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:1}
+.note{font-size:13px;color:var(--mute)}
+
+/* features */
+.feat{background:var(--kraft);color:#1d150b}
+.feat h2{font-size:clamp(28px,3.4vw,42px);max-width:22ch}
+.flist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 40px;margin-top:34px}
+.fi{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start}
+.fi svg{width:52px;height:52px;fill:none;stroke:#1d150b;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fi h3{font-size:20px;margin-bottom:4px}
+.fi p{margin:0;color:#3a2c1a}
+
+.steps h2,.price h2,.faq h2{font-size:clamp(28px,3.4vw,42px)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+@media(max-width:760px){.flow{grid-template-columns:1fr}}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;position:relative}
+.st svg{width:100%;height:120px;margin-bottom:12px}
+.st h3{font-size:20px;margin-bottom:4px}
+.st p{margin:0;color:var(--mute)}
+
+.price{background:var(--ink);color:var(--bg)}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:28px}
+.tier{border:1px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.tier.hot{background:var(--blue);border-color:var(--blue);color:#fff}
+.tier b{font:800 40px Alexandria,sans-serif}
+.tier b small{font-size:15px;font-weight:500}
+.tier ul{margin:0;padding-inline-start:18px;opacity:.9}
+.tier .cta{background:var(--bg);color:var(--ink);justify-content:center;margin-top:auto}
+.price .note{color:color-mix(in srgb,var(--bg) 65%,transparent);margin-top:14px}
+
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:600;font-size:18px;min-height:30px}
+.faq details p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.faq .wrap{max-width:900px}
+
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10l12-6 12 6-12 6z" fill="#c9a273"/><path d="M4 10v12l12 6V16z" fill="currentColor"/><path d="M28 10v12l-12 6V16z" fill="#2440d8"/></svg>طيّة</a>
+  <nav aria-label="الأقسام"><a href="#top">المحرر</a><a href="#features">المزايا</a><a href="#how">الطريقة</a><a href="#pricing">الأسعار</a><a href="#faq">أسئلة</a></nav>
+  <a class="cta" href="#top">ابدأ التصميم</a>
+</div></header>
+
+<main id="top">
+<section class="wrap hero">
+  <h1>صمّم علبتك، وشوفها تنطوي قدامك</h1>
+  <p class="lead">اختر المنتج والمقاس بالمليمتر، حط شعارك وألوانك، وخذ القالب المسطح جاهز للمطبعة. كل شي بالعربي وبدون تسجيل.</p>
+  <div class="editor">
+    <aside class="panel" aria-label="أدوات التصميم">
+      <div class="grp"><h3>المنتج</h3>
+        <div class="seg" id="typeSeg"><button data-type="box" aria-pressed="true">علبة بلسان</button><button data-type="cup" aria-pressed="false">كوب ورقي</button></div>
+      </div>
+      <div class="grp"><h3>مقاسات جاهزة</h3><div class="chips" id="presets"></div></div>
+      <div class="grp"><h3>المقاس <span class="unit">(مم)</span></h3>
+        <div class="dims" id="boxDims">
+          <label class="f">العرض<input type="number" id="W" data-k="W" min="30" max="300"></label>
+          <label class="f">العمق<input type="number" id="D" data-k="D" min="20" max="200"></label>
+          <label class="f">الارتفاع<input type="number" id="H" data-k="H" min="30" max="350"></label>
+        </div>
+        <div class="dims" id="cupDims" hidden>
+          <label class="f">قطر الفوهة<input type="number" id="ct" data-k="ct" min="50" max="130"></label>
+          <label class="f">قطر القاع<input type="number" id="cb" data-k="cb" min="36" max="120"></label>
+          <label class="f">الارتفاع<input type="number" id="ch" data-k="ch" min="50" max="200"></label>
+        </div>
+      </div>
+      <div class="grp"><h3>النصوص</h3>
+        <div class="texts">
+          <label class="f">اسم العلامة<input type="text" id="brand" data-k="brand" maxlength="24"></label>
+          <label class="f">سطر تعريفي<input type="text" id="tag" data-k="tag" maxlength="40"></label>
+          <label class="f">ملاحظة صغيرة (الوزن أو الحجم)<input type="text" id="note" data-k="note" maxlength="20"></label>
+        </div>
+      </div>
+      <div class="grp"><h3>الشعار</h3>
+        <div class="up"><label for="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg><span id="logoLbl">ارفع شعار PNG أو SVG</span></label><input type="file" id="logo" accept="image/*"><button class="ghost" id="logoX" disabled>إزالة</button></div>
+      </div>
+      <div class="grp"><h3>الألوان</h3>
+        <div class="cols">
+          <label><input type="color" id="bg" data-k="bg">الخلفية</label>
+          <label><input type="color" id="ac" data-k="ac">اللمسة</label>
+          <label><input type="color" id="tx" data-k="tx">النص</label>
+        </div>
+        <div class="pal" id="pal" aria-label="لوحات جاهزة"></div>
+      </div>
+      <div class="grp"><h3>النقشة</h3>
+        <div class="seg" data-seg="pat"><button data-v="none">سادة</button><button data-v="dots">نقاط</button><button data-v="lines">خطوط</button><button data-v="waves">أمواج</button></div>
+      </div>
+      <div class="grp"><h3>الخامة والتشطيب</h3>
+        <div class="seg" data-seg="mat"><button data-v="white">ورق أبيض</button><button data-v="kraft">كرافت</button><button data-v="black">أسود</button></div>
+        <div class="seg" data-seg="fin" style="margin-top:6px"><button data-v="matte">مطفي</button><button data-v="gloss">لامع</button></div>
+      </div>
+      <div class="row"><button class="ghost" id="undo" disabled>تراجع</button><button class="ghost" id="reset">إعادة ضبط</button></div>
+    </aside>
+
+    <div class="stage" id="stage">
+      <div class="loading" id="loading">جاري تجهيز المجسّم…</div>
+      <canvas id="gl" aria-label="مجسّم ثلاثي الأبعاد للعبوة، اسحب للتدوير"></canvas>
+      <div class="top">
+        <div class="seg" id="viewSeg"><button data-view="3d" aria-pressed="true">مجسّم</button><button data-view="flat" aria-pressed="false">القالب المسطح</button></div>
+        <span class="badge" id="sizeBadge"></span>
+      </div>
+      <div class="hint" id="hint">اسحب لتدوير العلبة · كبّر بالعجلة أو بإصبعين</div>
+      <div class="flat" id="flat">
+        <div class="svgbox" id="svgbox"></div>
+        <div class="info"><span class="legend"><i></i>قص</span><span class="legend"><i class="d"></i>طي</span><span id="flatSize"></span><button class="ghost" id="copySvg">نسخ القالب SVG</button></div>
+      </div>
+      <div class="foldbar">
+        <button class="play" id="play" aria-label="طي أو فتح"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
+        <input type="range" id="foldR" min="0" max="100" value="0" aria-label="مقدار الطي">
+        <span class="pct" id="pct"></span>
+        <button class="icon" id="spin" aria-pressed="false" aria-label="دوران تلقائي"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></button>
+        <button class="icon" id="front" aria-label="منظر أمامي"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:10px">التصميم يتحفظ تلقائياً في متصفحك. الشعار ما يتحفظ، ترفعه مرة ثانية لو رجعت.</p>
+</section>
+
+<section class="band feat" id="features"><div class="wrap">
+  <h2>كل اللي تحتاجه عشان تطلع علبتك من الشاشة للمطبعة صح</h2>
+  <div class="flist">
+    <div class="fi"><svg viewBox="0 0 52 52"><path d="M6 34l20-10 20 10-20 10z"/><path d="M26 24V8l20 10v16"/><path d="M26 8L6 18v16"/></svg><div><h3>طي حي خطوة بخطوة</h3><p>حرّك الشريط وشوف كل لسان وين يروح، من الورقة المسطحة لين تتسكّر العلبة.</p></div></div>
+    <div class="fi"><svg viewBox="0 0 52 52"><rect x="6" y="10" width="40" height="32"/><path d="M6 20h40M18 10v32M34 10v32" stroke-dasharray="3 3"/></svg><div><h3>قالب للمطبعة بالمليمتر</h3><p>خطوط القص والطي تتولّد من مقاساتك، وتنسخها SVG وتفتحها في إليستريتور أو أي برنامج.</p></div></div>
+    <div class="fi"><svg viewBox="0 0 52 52"><path d="M10 40c4-14 10-24 22-28M32 12c-2 8 2 14 10 14M14 30h18"/></svg><div><h3>عربي من الأساس</h3><p>الواجهة والنصوص على العبوة من اليمين لليسار، بخطوط عربية واضحة.</p></div></div>
+    <div class="fi"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="18"/><path d="M18 26l6 6 11-12"/></svg><div><h3>بدون تسجيل ولا انتظار</h3><p>كل شي يشتغل في متصفحك مباشرة. تفتح الصفحة وتبدأ.</p></div></div>
+    <div class="fi"><svg viewBox="0 0 52 52"><circle cx="18" cy="20" r="9"/><circle cx="34" cy="20" r="9"/><circle cx="26" cy="33" r="9"/></svg><div><h3>خامات وتشطيبات</h3><p>جرّب الورق الأبيض والكرافت والأسود، والمطفي واللامع، قبل ما تطلب عينة.</p></div></div>
+    <div class="fi"><svg viewBox="0 0 52 52"><path d="M14 8h18l8 8v28H14z"/><path d="M32 8v8h8M20 28h14M20 34h10"/></svg><div><h3>علب وأكواب</h3><p>علبة بلسان بأي مقاس، وكوب ورقي من ٨ إلى ١٦ أونصة مع قالب الكم المقوّس.</p></div></div>
+  </div>
+</div></section>
+
+<section class="band steps" id="how"><div class="wrap">
+  <h2>ثلاث خطوات</h2>
+  <div class="flow">
+    <div class="st"><svg viewBox="0 0 240 120" aria-hidden="true"><rect x="70" y="20" width="100" height="80" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M60 20v80M56 20h8M56 100h8M70 110h100M70 106v8M170 106v8" stroke="#2440d8" stroke-width="2"/><text x="120" y="66" text-anchor="middle" font-size="16" fill="currentColor">90 × 160</text></svg><h3>اختر المقاس</h3><p>من المقاسات الجاهزة أو اكتب مقاس منتجك بالضبط.</p></div>
+    <div class="st"><svg viewBox="0 0 240 120" aria-hidden="true"><rect x="80" y="12" width="80" height="96" rx="4" fill="#1d3b8f"/><circle cx="120" cy="46" r="16" fill="#f2c14e"/><rect x="96" y="72" width="48" height="8" rx="4" fill="#fff"/><rect x="104" y="86" width="32" height="5" rx="2" fill="#fff" opacity=".6"/></svg><h3>صمّم</h3><p>اسمك وشعارك وألوانك، وتشوف النتيجة على المجسّم فوراً.</p></div>
+    <div class="st"><svg viewBox="0 0 240 120" aria-hidden="true"><path d="M30 40h40v40H30zM70 40h60v40H70zM130 40h40v40h-40zM170 40h40v40h-40z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M70 40v40M130 40v40M170 40v40" stroke="#2440d8" stroke-width="2" stroke-dasharray="4 4"/><path d="M70 40l6-24h48l6 24M70 80l6 24h48l6-24" fill="none" stroke="currentColor" stroke-width="2"/></svg><h3>أرسل القالب للمطبعة</h3><p>انسخ القالب المسطح بخطوط القص والطي، والمطبعة تكمّل.</p></div>
+  </div>
+</div></section>
+
+<section class="band price" id="pricing"><div class="wrap">
+  <h2>الأسعار</h2>
+  <div class="tiers">
+    <div class="tier"><h3>مجاني</h3><b>٠ <small>ر.س</small></b><ul><li>كل المنتجات والمقاسات</li><li>المجسّم والطي الحي</li><li>نسخ القالب SVG</li></ul><a class="cta" href="#top">ابدأ الحين</a></div>
+    <div class="tier hot"><h3>احترافي</h3><b>٤٩ <small>ر.س / شهر</small></b><ul><li>تصدير PDF عالي الدقة مع هوامش النزيف</li><li>حفظ مشاريع غير محدودة</li><li>مكتبة قوالب أكبر</li></ul><a class="cta" href="#top">جرّب ١٤ يوم</a></div>
+    <div class="tier"><h3>للمطابع والشركات</h3><b>تواصل معنا</b><ul><li>قوالب بمقاسات مكائنكم</li><li>رابط تصميم باسمكم لعملائكم</li><li>فريق بصلاحيات</li></ul><a class="cta" href="#faq">اطلب عرض</a></div>
+  </div>
+  <p class="note">الأسعار والباقات أمثلة توضيحية للموقع.</p>
+</div></section>
+
+<section class="band faq" id="faq"><div class="wrap">
+  <h2>أسئلة</h2>
+  <details open><summary>هل القالب جاهز للطباعة مباشرة؟</summary><p>القالب يعطيك خطوط القص والطي بالمليمتر حسب مقاساتك. قبل الطباعة خلّ المطبعة تراجعه وتضيف هوامش النزيف وسماكة الكرتون اللي بتستخدمه.</p></details>
+  <details><summary>وش أسوي بملف SVG؟</summary><p>الصقه في إليستريتور أو فيغما أو Inkscape، وحط تصميمك فوقه. خطوط القص سوداء متصلة وخطوط الطي زرقاء منقّطة.</p></details>
+  <details><summary>وين ينحفظ تصميمي؟</summary><p>في متصفحك أنت بس. ما ينرفع شي لأي خادم، والشعار يبقى عندك.</p></details>
+  <details><summary>أقدر أضيف أشكال ثانية؟</summary><p>الحين فيه علبة بلسان وكوب ورقي. الأكياس وعلب الشحن والعلب ذات الدرج هي الإضافات الجاية.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span class="logo" style="font-size:18px"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10l12-6 12 6-12 6z" fill="#c9a273"/><path d="M4 10v12l12 6V16z" fill="currentColor"/><path d="M28 10v12l-12 6V16z" fill="#2440d8"/></svg>طيّة</span><span>استوديو تصميم العبوات بالعربي</span></div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEF={type:'box',W:90,D:60,H:160,ct:90,cb:60,ch:110,bg:'#1d3b8f',ac:'#f2c14e',tx:'#ffffff',pat:'dots',brand:'نور',tag:'قهوة مختصة · تحميص متوسط',note:'٢٥٠ غرام',mat:'white',fin:'matte'};
+let S=Object.assign({},DEF,st.get('tayya',{}));
+let logo=null,hist=[],nodes=[],L=null,cupD=null;
+const PRE={box:[['علبة قهوة',90,60,160],['عطر',60,60,120],['كريم',55,55,55],['صابون',90,35,60],['شاي',75,75,110]],cup:[['٨ أونصة',80,56,92],['١٢ أونصة',90,60,112],['١٦ أونصة',90,60,135]]};
+const PALS=[['#1d3b8f','#f2c14e','#ffffff'],['#f4efe6','#c2410c','#1f1f1f'],['#111111','#e7d3b0','#ffffff'],['#e94f37','#ffe8d6','#ffffff'],['#f7c8d0','#7a1f3d','#7a1f3d'],['#c9a273','#1d150b','#1d150b']];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+const cl=x=>Math.max(0,Math.min(1,x)), sm=x=>x*x*(3-2*x);
+const ar=n=>Math.round(n).toLocaleString('ar-SA');
+const FONT='Alexandria, "IBM Plex Sans Arabic", sans-serif';
+
+/* ---------- UI ---------- */
+function syncUI(){
+  document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]});
+  document.querySelectorAll('#typeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===S.type));
+  document.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[g.dataset.seg])));
+  $('#boxDims').hidden=S.type!=='box';$('#cupDims').hidden=S.type!=='cup';
+  $('#presets').innerHTML=PRE[S.type].map((p,i)=>`<button data-pre="${i}">${p[0]}</button>`).join('');
+  $('#undo').disabled=!hist.length;
+  $('#hint').textContent=S.type==='box'?'اسحب لتدوير العلبة · كبّر بالعجلة أو بإصبعين':'اسحب لتدوير الكوب · كبّر بالعجلة أو بإصبعين';
+}
+$('#pal').innerHTML=PALS.map((p,i)=>`<button data-pal="${i}" aria-label="لوحة ألوان ${i+1}">${p.map(c=>`<i style="background:${c}"></i>`).join('')}</button>`).join('');
+function remember(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();$('#undo').disabled=false}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>st.set('tayya',S),300)}
+const DIM=new Set(['W','D','H','ct','cb','ch','type']);
+function changed(k){save();if(DIM.has(k))rebuild();else if(k==='mat'||k==='fin')mats();else drawTex()}
+
+let lastSnap=null;
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.k)lastSnap=JSON.stringify(S)});
+document.addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  if(e.target.type==='number')return; // applied on change
+  S[k]=e.target.value;changed(k);
+});
+document.addEventListener('change',e=>{
+  const el=e.target,k=el.dataset.k;if(!k)return;
+  if(lastSnap&&lastSnap!==JSON.stringify(S)||el.type==='number'){hist.push(lastSnap||JSON.stringify(S));$('#undo').disabled=false}
+  if(el.type==='number'){
+    let v=Math.round(+el.value);if(!isFinite(v))v=S[k];
+    v=Math.max(+el.min,Math.min(+el.max,v));
+    if(k==='cb')v=Math.min(v,S.ct-6);if(k==='ct'&&S.cb>v-6)S.cb=v-6;
+    S[k]=v;el.value=v;syncUI();changed(k);
+  }
+  lastSnap=JSON.stringify(S);
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.type&&b.dataset.type!==S.type){remember();S.type=b.dataset.type;syncUI();changed('type');play(true)}
+  else if(b.dataset.pre){remember();const p=PRE[S.type][+b.dataset.pre];if(S.type==='box'){S.W=p[1];S.D=p[2];S.H=p[3]}else{S.ct=p[1];S.cb=p[2];S.ch=p[3]}syncUI();changed('W')}
+  else if(b.dataset.pal){remember();[S.bg,S.ac,S.tx]=PALS[+b.dataset.pal];syncUI();changed('bg')}
+  else if(b.dataset.v){const g=b.closest('[data-seg]').dataset.seg;if(S[g]!==b.dataset.v){remember();S[g]=b.dataset.v;syncUI();changed(g)}}
+  else if(b.dataset.view)setView(b.dataset.view);
+  else if(b.id==='undo'&&hist.length){S=JSON.parse(hist.pop());syncUI();save();rebuild()}
+  else if(b.id==='reset'){remember();S=Object.assign({},DEF);syncUI();save();rebuild();play(true)}
+  else if(b.id==='logoX'){logo=null;$('#logoLbl').textContent='ارفع شعار PNG أو SVG';b.disabled=true;drawTex()}
+  else if(b.id==='copySvg'){const c=$('#svgbox svg').cloneNode(true);c.querySelectorAll('image,.art').forEach(n=>n.remove());const txt='<?xml version="1.0"?>\n'+c.outerHTML.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');navigator.clipboard?navigator.clipboard.writeText(txt).then(()=>toast('انسخ القالب، الصقه في برنامج التصميم'),()=>toast('ما قدرنا ننسخ من هنا')):toast('ما قدرنا ننسخ من هنا')}
+  else if(b.id==='play')play();
+  else if(b.id==='spin'){spin=!spin;b.setAttribute('aria-pressed',spin)}
+  else if(b.id==='front'){camT={th:0,ph:1.35}}
+});
+$('#logo').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{logo=img;$('#logoLbl').textContent=f.name;$('#logoX').disabled=false;drawTex()};
+  img.onerror=()=>toast('ما قدرنا نقرا الصورة');
+  img.src=url;
+});
+
+/* ---------- 3D ---------- */
+const stage=$('#stage'),cv=$('#gl');
+if(!window.THREE){$('#loading').textContent='ما قدرنا نحمّل محرك المجسّم. تأكد من الاتصال وحدّث الصفحة.';throw 0}
+$('#loading').remove();
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(32,1,.05,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:20});sun.shadow.bias=-.0004;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,.35);fill.position.set(-4,2,-3);scene.add(fill);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.16}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const wrap=new THREE.Group();scene.add(wrap);
+const K=.01;// mm -> units
+const tc=document.createElement('canvas');
+const tex=new THREE.CanvasTexture(tc);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const matOut=new THREE.MeshPhysicalMaterial({map:tex,side:THREE.FrontSide});
+const matIn=new THREE.MeshStandardMaterial({side:THREE.BackSide,roughness:.9});
+const rimMat=new THREE.MeshStandardMaterial({color:0xf6f4ef,roughness:.6});
+function mats(){
+  matIn.color.set({white:'#f1eee8',kraft:'#b68a58',black:'#2a2a2c'}[S.mat]);
+  const g=S.fin==='gloss';matOut.roughness=g?.28:.85;matOut.clearcoat=g?1:0;matOut.clearcoatRoughness=.15;matOut.needsUpdate=true;
+  drawTex();
+}
+
+const poly=pts=>{const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.closePath();return s};
+const rect=(x0,y0,x1,y1)=>poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);
+function tuck(W,T,sg){const s=new THREE.Shape(),r=Math.min(T*.8,W*.2);s.moveTo(0,0);s.lineTo(W,0);s.lineTo(W,sg*T*.3);s.quadraticCurveTo(W,sg*T,W-r,sg*T);s.lineTo(r,sg*T);s.quadraticCurveTo(0,sg*T,0,sg*T*.3);s.closePath();return s}
+function boxNodes(W,D,H){
+  const T=Math.min(Math.max(D*.35,8),20),dh=D*.45,g=Math.min(15,W*.3),n=[];
+  const add=o=>(n.push(o),o);
+  const front=add({id:'front',p:null,pv:[0,0],shape:rect(-W/2,-H/2,W/2,H/2),lab:'أمامي'});
+  const right=add({p:front,pv:[W/2,0],ax:'y',a:90,s:[0,.3],shape:rect(0,-H/2,D,H/2),lab:'جانب'});
+  const back=add({p:right,pv:[D,0],ax:'y',a:90,s:[.04,.34],shape:rect(0,-H/2,W,H/2),lab:'خلفي'});
+  const left=add({p:back,pv:[W,0],ax:'y',a:90,s:[.08,.38],shape:rect(0,-H/2,D,H/2),lab:'جانب'});
+  add({p:left,pv:[D,0],ax:'y',a:90,s:[.08,.38],shape:poly([[0,-H/2],[g,-H/2+g*.6],[g,H/2-g*.6],[0,H/2]]),lab:''});
+  const dust=(par,sg,s)=>add({p:par,pv:[0,sg*(H/2-.6)],ax:'x',a:-sg*90,s,shape:poly([[0,0],[D,0],[D*.88,sg*dh],[D*.2,sg*dh]]),lab:''});
+  dust(right,-1,[.4,.5]);dust(left,-1,[.4,.5]);
+  const bot=add({p:front,pv:[-W/2,-H/2],ax:'x',a:90,s:[.48,.62],shape:rect(0,-D,W,0),lab:'قاع'});
+  add({p:bot,pv:[0,-D],ax:'x',a:90,s:[.56,.68],shape:tuck(W,T,-1),lab:''});
+  dust(right,1,[.66,.76]);dust(left,1,[.66,.76]);
+  const lid=add({p:back,pv:[0,H/2],ax:'x',a:-90,s:[.74,.92],shape:rect(0,0,W,D),lab:'غطاء'});
+  add({p:lid,pv:[0,D],ax:'x',a:-90,s:[.86,1],shape:tuck(W,T,1),lab:''});
+  return n;
+}
+let cup=null;
+function clearWrap(){while(wrap.children.length){const c=wrap.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose()})}}
+function rebuild(){
+  clearWrap();nodes=[];cup=null;
+  if(S.type==='box'){
+    nodes=boxNodes(S.W,S.D,S.H);
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    nodes.forEach(nd=>{nd.f=nd.p?[nd.p.f[0]+nd.pv[0],nd.p.f[1]+nd.pv[1]]:nd.pv.slice();nd.pts=nd.shape.getPoints(8);nd.pts.forEach(p=>{const x=p.x+nd.f[0],y=p.y+nd.f[1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)})});
+    L={minX:x0,minY:y0,maxX:x1,maxY:y1,BW:x1-x0,BH:y1-y0};
+    nodes.forEach(nd=>{
+      const geo=new THREE.ShapeGeometry(nd.shape,8),pos=geo.attributes.position,uv=geo.attributes.uv;
+      for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)+nd.f[0]-L.minX)/L.BW,(pos.getY(i)+nd.f[1]-L.minY)/L.BH);
+      geo.scale(K,K,K);geo.computeBoundingBox();
+      const g=new THREE.Group();g.position.set(nd.pv[0]*K,nd.pv[1]*K,0);
+      const a=new THREE.Mesh(geo,matOut),b=new THREE.Mesh(geo,matIn);a.castShadow=b.castShadow=true;g.add(a,b);
+      nd.g=g;(nd.p?nd.p.g:wrap).add(g);
+    });
+    $('#sizeBadge').textContent=`${ar(S.W)} × ${ar(S.D)} × ${ar(S.H)} مم`;
+  }else{
+    const rt=S.ct/2,rb=S.cb/2,H=S.ch,s=Math.hypot(H,rt-rb),R1=s*rb/(rt-rb),R2=R1+s,Th=2*Math.PI*rt/R2;
+    cupD={rt,rb,H,s,R1,R2,Th};
+    const nu=120,nv=14,N=(nu+1)*(nv+1),flatP=new Float32Array(N*3),cylP=new Float32Array(N*3),uvA=new Float32Array(N*2),idx=[];
+    for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
+      const u=i/nu,v=j/nv,k=j*(nu+1)+i,rho=R1+s*v,be=(u-.5)*Th,r=rb+(rt-rb)*v,a=(u-.5)*2*Math.PI;
+      flatP.set([rho*Math.sin(be)*K,(rho*Math.cos(be)-(R1+R2)/2)*K,0],k*3);
+      cylP.set([r*Math.sin(a)*K,(H*v-H/2)*K,r*Math.cos(a)*K],k*3);
+      uvA.set([u,v],k*2);
+      if(i<nu&&j<nv){const A=k,B=k+1,C=k+nu+1,Dd=C+1;idx.push(A,B,Dd,A,Dd,C)}
+    }
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(flatP.slice(),3));geo.setAttribute('uv',new THREE.BufferAttribute(uvA,2));geo.setIndex(idx);
+    const g=new THREE.Group(),a=new THREE.Mesh(geo,matOut),b=new THREE.Mesh(geo,matIn);a.castShadow=b.castShadow=true;g.add(a,b);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(rt*K,1.6*K,10,90),rimMat);rim.rotation.x=Math.PI/2;rim.position.y=H/2*K;rim.castShadow=true;
+    const bottom=new THREE.Mesh(new THREE.CircleGeometry(rb*K,60),new THREE.MeshStandardMaterial({color:0xe9e5dd,side:THREE.DoubleSide}));bottom.rotation.x=-Math.PI/2;bottom.position.y=(-H/2+6)*K;
+    g.add(rim,bottom);wrap.add(g);
+    cup={geo,flatP,cylP,rim,bottom};
+    $('#sizeBadge').textContent=`فوهة ${ar(S.ct)} · قاع ${ar(S.cb)} · ارتفاع ${ar(S.ch)} مم`;
+  }
+  mats();apply();fitCam(true);
+}
+
+/* ---------- artwork ---------- */
+function fit(ctx,txt,w8,maxW,size){ctx.font=`${w8} ${size}px ${FONT}`;const w=ctx.measureText(txt).width;if(w>maxW){size*=maxW/w;ctx.font=`${w8} ${size}px ${FONT}`}return size}
+function pattern(ctx,w,h,u){
+  ctx.save();ctx.globalAlpha=.28;ctx.fillStyle=ctx.strokeStyle=S.ac;
+  if(S.pat==='dots'){const sp=9*u;for(let y=sp/2,r=0;y<h;y+=sp,r++)for(let x=(r%2?sp:sp/2);x<w;x+=sp){ctx.beginPath();ctx.arc(x,y,1.3*u,0,7);ctx.fill()}}
+  if(S.pat==='lines'){ctx.lineWidth=2.2*u;const sp=10*u;for(let x=-h;x<w;x+=sp){ctx.beginPath();ctx.moveTo(x,h);ctx.lineTo(x+h,0);ctx.stroke()}}
+  if(S.pat==='waves'){ctx.lineWidth=1.6*u;const sp=8*u;for(let y=0;y<h+sp;y+=sp){ctx.beginPath();for(let x=0;x<=w;x+=4)ctx.lineTo(x,y+Math.sin(x/(6*u))*2*u);ctx.stroke()}}
+  ctx.restore();
+}
+function emblem(ctx,cx,cy,r){
+  if(logo){const s=Math.min(2*r/logo.width,2*r/logo.height);ctx.drawImage(logo,cx-logo.width*s/2,cy-logo.height*s/2,logo.width*s,logo.height*s);return}
+  ctx.fillStyle=S.ac;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+  ctx.fillStyle=S.bg;ctx.beginPath();ctx.arc(cx,cy,r*.62,0,7);ctx.fill();
+  ctx.fillStyle=S.ac;ctx.beginPath();ctx.ellipse(cx,cy,r*.26,r*.4,.5,0,7);ctx.fill();
+  ctx.strokeStyle=S.bg;ctx.lineWidth=r*.07;ctx.beginPath();ctx.moveTo(cx-r*.12,cy-r*.32);ctx.quadraticCurveTo(cx+r*.12,cy,cx-r*.06,cy+r*.34);ctx.stroke();
+}
+function frontArt(ctx,x,y,w,h){
+  const m=w*.08;emblem(ctx,x+w/2,y+h*.3,Math.min(w,h)*.22);
+  ctx.fillStyle=S.tx;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  fit(ctx,S.brand||' ','800',w-2*m,Math.min(w*.28,h*.16));ctx.fillText(S.brand,x+w/2,y+h*.58);
+  fit(ctx,S.tag||' ','500',w-2*m,Math.min(w*.075,h*.05));ctx.globalAlpha=.9;ctx.fillText(S.tag,x+w/2,y+h*.69);ctx.globalAlpha=1;
+  ctx.fillStyle=S.ac;ctx.fillRect(x,y+h*.86,w,h*.14);
+  ctx.fillStyle=S.bg;fit(ctx,S.note||' ','700',w-2*m,h*.06);ctx.fillText(S.note,x+w/2,y+h*.93);
+}
+function backArt(ctx,x,y,w,h,u){
+  const m=w*.1;ctx.fillStyle=S.tx;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  fit(ctx,S.brand||' ','800',w*.6,w*.12);ctx.fillText(S.brand,x+w/2,y+h*.14);
+  ctx.globalAlpha=.85;const lines=['محمّص طازج كل أسبوع','بحبوب مختارة بعناية','يحفظ في مكان بارد وجاف','ويُستهلك خلال شهرين'];
+  fit(ctx,'يحفظ في مكان بارد وجاف','500',w-2*m,w*.065);lines.forEach((l,i)=>ctx.fillText(l,x+w/2,y+h*.28+i*w*.11));ctx.globalAlpha=1;
+  const bw=w*.5,bh=h*.1,bx=x+w/2-bw/2,by=y+h*.72;ctx.fillStyle='#fff';ctx.fillRect(bx-u*2,by-u*2,bw+u*4,bh+u*4);ctx.fillStyle='#111';
+  let px=bx,i=0;while(px<bx+bw){const ww=((i*7+3)%4+1)*u*.45;if(i%2===0)ctx.fillRect(px,by,ww,bh);px+=ww;i++}
+}
+function sideArt(ctx,x,y,w,h){
+  ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(-Math.PI/2);ctx.fillStyle=S.tx;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  fit(ctx,S.brand||' ','800',h*.6,w*.32);ctx.fillText(S.brand,0,-w*.08);
+  ctx.globalAlpha=.8;fit(ctx,S.note||' ','500',h*.5,w*.13);ctx.fillText(S.note,0,w*.24);ctx.restore();
+}
+function lidArt(ctx,x,y,w,h){ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate(Math.PI);emblem(ctx,0,-h*.05,Math.min(w,h)*.28);ctx.restore()}
+function drawTex(){
+  if(S.type==='box'){
+    const u=Math.min(2048/Math.max(L.BW,L.BH),8);tc.width=Math.round(L.BW*u);tc.height=Math.round(L.BH*u);
+    const ctx=tc.getContext('2d');ctx.fillStyle=S.bg;ctx.fillRect(0,0,tc.width,tc.height);pattern(ctx,tc.width,tc.height,u);
+    const R=(x,y,w,h)=>[(x-L.minX)*u,(L.maxY-(y+h))*u,w*u,h*u];
+    const {W,D,H}=S;
+    frontArt(ctx,...R(-W/2,-H/2,W,H));
+    sideArt(ctx,...R(W/2,-H/2,D,H));
+    backArt(ctx,...R(W/2+D,-H/2,W,H),u);
+    sideArt(ctx,...R(W/2+D+W,-H/2,D,H));
+    lidArt(ctx,...R(W/2+D,H/2,W,D));
+  }else{
+    const c=cupD,cw=2048,chh=Math.round(cw*c.s/(Math.PI*(c.rt+c.rb)));tc.width=cw;tc.height=chh;
+    const u=cw/(Math.PI*(c.rt+c.rb)),ctx=tc.getContext('2d');
+    ctx.fillStyle=S.bg;ctx.fillRect(0,0,cw,chh);pattern(ctx,cw,chh,u);
+    const fw=cw*.3;
+    emblem(ctx,cw/2,chh*.3,Math.min(fw*.3,chh*.17));
+    ctx.fillStyle=S.tx;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+    fit(ctx,S.brand||' ','800',fw,chh*.16);ctx.fillText(S.brand,cw/2,chh*.58);
+    fit(ctx,S.tag||' ','500',fw*1.2,chh*.055);ctx.fillText(S.tag,cw/2,chh*.7);
+    [0.02,0.98].forEach(px=>{fit(ctx,S.brand||' ','800',fw*.5,chh*.08);ctx.globalAlpha=.85;ctx.fillText(S.brand,cw*px+(px<.5?fw*.25:-fw*.25),chh*.45);ctx.globalAlpha=1});
+    ctx.fillStyle=S.ac;ctx.fillRect(0,chh*.86,cw,chh*.14);
+    ctx.fillStyle=S.bg;fit(ctx,S.note||' ','700',fw,chh*.06);ctx.fillText(S.note,cw/2,chh*.93);
+  }
+  tex.needsUpdate=true;
+  if(view==='flat')dieline();
+}
+
+/* ---------- fold ---------- */
+let t=0,target=null,spin=false;
+const box3=new THREE.Box3(),ctr=new THREE.Vector3(),sz=new THREE.Vector3();
+function apply(){
+  const a=sm(cl(t/.2)),f=cl((t-.2)/.8);
+  wrap.rotation.x=-Math.PI/2*(1-a);
+  if(S.type==='box'){
+    nodes.forEach(nd=>{if(!nd.ax)return;const e=sm(cl((f-nd.s[0])/(nd.s[1]-nd.s[0])));const r=nd.a*Math.PI/180*e;if(nd.ax==='y')nd.g.rotation.y=r;else nd.g.rotation.x=r});
+  }else if(cup){
+    const e=sm(f),p=cup.geo.attributes.position.array,A=cup.flatP,B=cup.cylP;
+    for(let i=0;i<p.length;i++)p[i]=A[i]+(B[i]-A[i])*e;
+    cup.geo.attributes.position.needsUpdate=true;cup.geo.computeVertexNormals();cup.geo.computeBoundingBox();cup.geo.computeBoundingSphere();
+    const show=cl((f-.9)/.1);cup.rim.visible=cup.bottom.visible=show>0;cup.rim.scale.setScalar(Math.max(show,.001));
+  }
+  wrap.position.set(0,0,0);wrap.updateMatrixWorld(true);box3.setFromObject(wrap);
+  box3.getCenter(ctr);wrap.position.set(-ctr.x,-box3.min.y+.002,-ctr.z);
+  box3.getSize(sz);
+  $('#foldR').value=Math.round(t*100);
+  $('#pct').textContent=t<.02?'مسطّحة':t>.98?(S.type==='box'?'مقفلة':'جاهز'):`طي ${ar(t*100)}٪`;
+}
+function play(forceClose){
+  target=forceClose===true?1:(t>.5?0:1);
+  if(forceClose===true&&t>.98)t=0;
+  $('#play').innerHTML=`<svg viewBox="0 0 24 24"><path d="${target?'M7 4l13 8-13 8z':'M7 4l13 8-13 8z'}"/></svg>`;
+}
+$('#foldR').addEventListener('input',e=>{target=null;t=e.target.value/100;apply()});
+
+/* ---------- camera ---------- */
+let th=-.65,ph=1.08,dist=5,camT=null;const tgt=new THREE.Vector3();
+function fitCam(snap){const m=S.type==='box'?Math.max(S.W+S.D*2,S.H+S.D*2)*.8:Math.max(S.ct,S.ch)*1.6;const d=m*K*2.6+.6;if(snap)dist=d;else dist=d}
+function placeCam(){
+  const ty=Math.max(sz.y/2,.15);tgt.y+=(ty-tgt.y)*.15;
+  cam.position.set(dist*Math.sin(ph)*Math.sin(th),tgt.y+dist*Math.cos(ph),dist*Math.sin(ph)*Math.cos(th));cam.lookAt(tgt);
+}
+const ptr=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);camT=null;$('#hint').classList.add('off')});
+cv.addEventListener('pointermove',e=>{
+  if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId);
+  if(ptr.size===1){th-=(e.clientX-p[0])*.008;ph=Math.max(.25,Math.min(1.55,ph-(e.clientY-p[1])*.006))}
+  ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.max(.8,Math.min(14,dist*pinch/d));pinch=d}
+});
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=0};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(.8,Math.min(14,dist*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
+
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(stage);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(target!==null){const sp=dt/(reduce?.01:2.6);t=target>t?Math.min(target,t+sp):Math.max(target,t-sp);apply();if(t===target)target=null}
+  if(spin&&!ptr.size)th+=dt*.4;
+  if(camT){th+=(camT.th-th)*.1;ph+=(camT.ph-ph)*.1;if(Math.abs(camT.th-th)<.002)camT=null}
+  placeCam();renderer.render(scene,cam);requestAnimationFrame(loop);
+}
+
+/* ---------- dieline ---------- */
+let view='3d';
+function setView(v){view=v;document.querySelectorAll('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));$('#flat').classList.toggle('on',v==='flat');if(v==='flat')dieline()}
+const f1=n=>Math.round(n*100)/100;
+function dieline(){
+  let svg='';const M=14;
+  if(S.type==='box'){
+    const Y=y=>L.maxY-y,X=x=>x-L.minX,tol=.9,hinges=[];
+    nodes.forEach(nd=>{if(!nd.ax)return;const on=nd.pts.filter(p=>nd.ax==='y'?Math.abs(p.x)<.01:Math.abs(p.y)<.01);const vs=on.map(p=>nd.ax==='y'?p.y:p.x);hinges.push({ax:nd.ax,c:nd.ax==='y'?nd.f[0]:nd.f[1],a:Math.min(...vs)+(nd.ax==='y'?nd.f[1]:nd.f[0]),b:Math.max(...vs)+(nd.ax==='y'?nd.f[1]:nd.f[0])})});
+    const onH=(x,y)=>hinges.some(h=>h.ax==='y'?Math.abs(x-h.c)<tol&&y>h.a-tol&&y<h.b+tol:Math.abs(y-h.c)<tol&&x>h.a-tol&&x<h.b+tol);
+    const sameH=(x1,y1,x2,y2)=>hinges.some(h=>h.ax==='y'?Math.abs(x1-h.c)<tol&&Math.abs(x2-h.c)<tol&&Math.min(y1,y2)>h.a-tol&&Math.max(y1,y2)<h.b+tol:Math.abs(y1-h.c)<tol&&Math.abs(y2-h.c)<tol&&Math.min(x1,x2)>h.a-tol&&Math.max(x1,x2)<h.b+tol);
+    let cut='',clip='';
+    nodes.forEach(nd=>{
+      const P=nd.pts.map(p=>[p.x+nd.f[0],p.y+nd.f[1]]);
+      clip+=`<path d="M${P.map(p=>f1(X(p[0]))+' '+f1(Y(p[1]))).join('L')}Z"/>`;
+      for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<.01)continue;if(sameH(a[0],a[1],b[0],b[1]))continue;cut+=`M${f1(X(a[0]))} ${f1(Y(a[1]))}L${f1(X(b[0]))} ${f1(Y(b[1]))}`}
+    });
+    const fold=hinges.map(h=>h.ax==='y'?`M${f1(X(h.c))} ${f1(Y(h.a))}L${f1(X(h.c))} ${f1(Y(h.b))}`:`M${f1(X(h.a))} ${f1(Y(h.c))}L${f1(X(h.b))} ${f1(Y(h.c))}`).join('');
+    const labs=nodes.filter(nd=>nd.lab).map(nd=>{const xs=nd.pts.map(p=>p.x+nd.f[0]),ys=nd.pts.map(p=>p.y+nd.f[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;return `<text x="${f1(X(cx))}" y="${f1(Y(cy))}">${nd.lab}</text>`}).join('');
+    const img=tc.toDataURL('image/jpeg',.82);
+    svg=`<svg viewBox="${-M} ${-M} ${f1(L.BW+2*M)} ${f1(L.BH+2*M)}" width="${f1(L.BW)}mm" height="${f1(L.BH)}mm" role="img" aria-label="قالب العلبة المسطح"><defs><clipPath id="cp">${clip}</clipPath></defs><image class="art" href="${img}" x="0" y="0" width="${f1(L.BW)}" height="${f1(L.BH)}" preserveAspectRatio="none" clip-path="url(#cp)" opacity=".55"/><path d="${cut}" fill="none" stroke="#111" stroke-width=".6" stroke-linejoin="round"/><path d="${fold}" fill="none" stroke="#2440d8" stroke-width=".6" stroke-dasharray="3 2"/><g class="art" font-family="IBM Plex Sans Arabic, sans-serif" font-size="${f1(Math.min(S.W,S.D)*.16)}" text-anchor="middle" dominant-baseline="middle" fill="#111">${labs}</g></svg>`;
+    $('#flatSize').textContent=`المقاس الكلي ${ar(L.BW)} × ${ar(L.BH)} مم`;
+  }else{
+    const c=cupD,ge=8/c.R2,a0=-c.Th/2,a1=c.Th/2,a2=a1+ge,P=(r,a)=>[r*Math.sin(a),r*Math.cos(a)];
+    const pts=[];for(let i=0;i<=60;i++)pts.push(P(c.R2,a0+(a2-a0)*i/60));for(let i=60;i>=0;i--)pts.push(P(c.R1,a0+(a2-a0)*i/60));
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),y1=Math.max(...ys),w=Math.max(...xs)-x0,h=y1-Math.min(...ys);
+    const T=p=>`${f1(p[0]-x0)} ${f1(y1-p[1])}`;
+    const g1=P(c.R1,a1),g2=P(c.R2,a1);
+    svg=`<svg viewBox="${-M} ${-M} ${f1(w+2*M)} ${f1(h+2*M)}" width="${f1(w)}mm" height="${f1(h)}mm" role="img" aria-label="قالب الكوب المسطح"><path d="M${pts.map(T).join('L')}Z" fill="${S.bg}" fill-opacity=".25" stroke="#111" stroke-width=".6"/><path d="M${T(g1)}L${T(g2)}" stroke="#2440d8" stroke-width=".6" stroke-dasharray="3 2"/><text class="art" x="${f1(w/2)}" y="${f1(h*.35)}" font-family="IBM Plex Sans Arabic, sans-serif" font-size="${f1(h*.08)}" text-anchor="middle" fill="#111">كُم الكوب</text></svg>`;
+    $('#flatSize').textContent=`المقاس الكلي ${ar(w)} × ${ar(h)} مم · نصف القطر ${ar(c.R2)} و ${ar(c.R1)} مم`;
+  }
+  $('#svgbox').innerHTML=svg;
+}
+
+/* ---------- start ---------- */
+syncUI();rebuild();t=0;apply();
+const go=()=>{drawTex();setTimeout(()=>play(true),500)};
+document.fonts&&document.fonts.load('800 40px Alexandria').then(go,go);if(!document.fonts)go();
+setTimeout(()=>$('#hint').classList.add('off'),7000);
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
