@@ -31,11 +31,11 @@
   let tok = qs.get("t") || "";
   if (!gid && API.demo) { gid = "G001"; tok = "demo1234abcd"; }
 
-  // ================= envelope → gates =================
-  // V holds every moving part (0→1): t top flap, b bottom flap, s side flaps, z camera settle, g gates.
+  // ================= envelope → invitation =================
+  // V holds every moving part (0→1): t top flap (with the seal), b bottom flap, s side flaps, z settle.
   const stage = $("#stage"), world = $("#world"), hit = $("#hit"), hint = $("#hint"), envelope = $("#envelope");
-  const flap = $("#flapT");
-  const V = { t: 0, b: 0, s: 0, z: 0, g: 0 };
+  const els = { t: [$("#flapT")], b: [$("#flapB")], s: [$("#flapL"), $("#flapR")] };
+  const V = { t: 0, b: 0, s: 0, z: 0 };
   let opened = false, cracked = false, seq = null;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -72,11 +72,11 @@
   }
 
   function draw() {
-    flap.style.setProperty("--a", V.t.toFixed(4));
-    flap.style.setProperty("--sh", (0.4 * Math.sin(clamp(V.t, 0, 0.5) * Math.PI)).toFixed(3));
-    envelope.style.setProperty("--d", easeIn(V.b).toFixed(4));
-    world.style.setProperty("--ws", (lerp(1.12, 1.0, easeInOut(V.z)) + 0.035 * easeInOut(V.g)).toFixed(4));
-    world.style.setProperty("--g", easeInOut(V.g).toFixed(4));
+    for (const k of ["t", "b", "s"]) for (const el of els[k]) {
+      el.style.setProperty("--a", V[k].toFixed(4));
+      el.style.setProperty("--sh", (0.4 * Math.sin(clamp(V[k], 0, 0.5) * Math.PI)).toFixed(3));
+    }
+    world.style.setProperty("--ws", lerp(1.06, 1, V.z).toFixed(4));
   }
 
   // ---- timeline runner: steps of {to:{key:value}, d(ms), e, at} played in order ----
@@ -106,11 +106,10 @@
 
   // a hand lifts the top flap by its tip (the seal comes with it), then the others fall open
   const restSteps = () => [
-    { to: { t: 1 }, d: 950 * (1 - V.t) + 120, e: V.t < 0.1 ? easeInOut : easeOut, at: () => sound("rustle", 1.1) },
-    { to: {}, d: 260 },
-    { to: { b: 1, z: 1 }, d: 1100, e: linear },
-    { to: {}, d: 10, at: () => { envelope.classList.add("gone"); stage.classList.add("reveal"); } },
-    { to: { g: 1 }, d: 2600, e: linear, at: () => sound("rustle", 1.6) }
+    { to: { t: 1 }, d: 1000 * (1 - V.t) + 150, e: V.t < 0.1 ? easeInOut : easeOut, at: () => sound("rustle", 1.1) },
+    { to: { s: 0.25, b: 0.2 }, d: 380, e: easeIn },
+    { to: { s: 1, b: 1, z: 1 }, d: 900, e: easeOut, at: () => sound("rustle", 1.2) },
+    { to: {}, d: 10, at: () => { envelope.classList.add("gone"); stage.classList.add("reveal"); } }
   ];
   function crack() {
     if (cracked) return;
@@ -122,7 +121,7 @@
   }
   function autoOpen() {
     crack();
-    if (reduce) { Object.assign(V, { t: 1, b: 1, s: 1, z: 1, g: 1 }); draw(); envelope.classList.add("gone"); stage.classList.add("reveal"); finish(); return; }
+    if (reduce) { Object.assign(V, { t: 1, b: 1, s: 1, z: 1 }); draw(); envelope.classList.add("gone"); stage.classList.add("reveal"); finish(); return; }
     const lift = V.t < 0.07 ? [{ to: { t: 0.07 }, d: 380, e: easeOut }, { to: { t: 0.08 }, d: 170, e: linear }] : [];
     play([...lift, ...restSteps()], finish);
   }
@@ -168,7 +167,7 @@
     window.scrollTo(0, 0);
     if (on && push) try { history.pushState({ pass: 1 }, "", "#pass"); } catch (e) {}
   }
-  $("#toPass").addEventListener("click", () => showPass(true, true));
+  $("#toPass").addEventListener("click", (e) => { e.preventDefault(); showPass(true, true); });
   $("#backInvite").addEventListener("click", () => { if (history.state && history.state.pass) history.back(); else showPass(false); });
   addEventListener("popstate", () => showPass(!!(history.state && history.state.pass)));
   try { if (location.hash === "#pass") history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -178,9 +177,9 @@
     setTimeout(() => {
       stop();
       opened = false; cracked = false;
-      Object.assign(V, { t: 0, b: 0, s: 0, z: 0, g: 0 });
+      Object.assign(V, { t: 0, b: 0, s: 0, z: 0 });
       stage.classList.remove("opened", "cracked", "reveal");
-      envelope.classList.remove("gone", "falling");
+      envelope.classList.remove("gone");
       document.body.classList.remove("is-open");
       world.style.removeProperty("--px"); world.style.removeProperty("--py");
       draw();

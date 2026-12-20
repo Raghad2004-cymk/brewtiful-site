@@ -3,17 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d8cabb">
+<meta name="theme-color" content="#efe9df">
 <meta name="robots" content="noindex">
 <title>دعوة زفاف محمد ونور</title>
-<meta name="claude:search" content="Interactive Arabic wedding invitation in a beige-and-burgundy ballroom theme: a full-screen photographed ivory envelope lined with burgundy toile and sealed with a burgundy MN wax seal; tap the seal and the flap lifts, the envelope drops away onto a glowing arch whose two toile-painted doors swing open to reveal the invitation pressed in burgundy into ivory cotton. A button opens the personal single-use entry pass with a QR code that security staff confirm with a PIN.">
+<meta name="claude:search" content="Interactive Arabic wedding invitation in ivory and burgundy: a full-screen envelope of blind-embossed roses sealed with a burgundy MN wax seal; tap the seal and the four flaps fold open onto an embossed cotton-paper arch of climbing roses with a burgundy bow, where the invitation writes itself in burgundy letterpress. The words البطاقة الشخصية at the bottom open the personal single-use entry pass on the same embossed paper, with a QR code that security staff confirm with a PIN.">
 
-<link rel="preload" href="assets/paper.jpg" as="image">
+<link rel="preload" href="assets/flap-top.webp" as="image">
+<link rel="preload" href="assets/flap-left.webp" as="image">
+<link rel="preload" href="assets/flap-right.webp" as="image">
+<link rel="preload" href="assets/flap-bottom.webp" as="image">
 <link rel="preload" href="assets/scene.webp" as="image">
-<link rel="preload" href="assets/env-flap.webp" as="image">
-<link rel="preload" href="assets/env-open.webp" as="image">
-<link rel="preload" href="assets/door-l.webp" as="image">
-<link rel="preload" href="assets/door-r.webp" as="image">
 <link rel="stylesheet" href="invite.css">
 </head>
 <body>
@@ -22,11 +21,9 @@
   <!-- ========== البطاقة ========== -->
   <section class="hero">
     <div class="stage" id="stage">
-      <!-- the world: painted arch scene, gates and the invitation text, all in one 9:16 picture that covers the screen -->
+      <!-- the invitation: an embossed cotton-paper arch of roses; the words are pressed in burgundy and appear as if written -->
       <div class="world" id="world">
         <img class="bg" src="assets/scene.webp" alt="">
-        <div class="cotton"></div>
-        <!-- the invitation, pressed into the ivory cotton inside the arch -->
         <div class="sky" id="sky">
           <p class="t basmala" data-k="basmala"></p>
           <p class="t opening" data-k="opening"></p>
@@ -48,26 +45,18 @@
             <div class="col"><b data-k="timeTitle"></b><span data-k="timeText"></span></div>
           </div>
           <p class="t closing" data-k="closing"></p>
+          <a class="t to-pass" id="toPass" href="#pass" role="button">البطاقة الشخصية</a>
         </div>
-        <!-- two toile-painted doors close the arch, they swing open -->
-        <div class="gate left" id="gateL"></div>
-        <div class="gate right" id="gateR"></div>
       </div>
 
-      <div class="panel" id="panel">
-        <button class="to-pass" id="toPass" type="button">البطاقة الشخصية</button>
-      </div>
-
-      <!-- the envelope: a photographed ivory envelope lined with burgundy toile; the top flap (with its MN wax seal) lifts on its hinge -->
+      <!-- the envelope: one embossed photograph cut into its four flaps; the MN seal rides on the top flap -->
       <div class="envelope" id="envelope">
-        <div class="env-box">
-          <img class="env-open" src="assets/env-open.webp" alt="">
-          <div class="env-flap" id="flapT">
-            <span class="front"></span>
-            <span class="back"></span>
-          </div>
-        </div>
+        <div class="flap left" id="flapL"><span class="front"></span><span class="back"></span></div>
+        <div class="flap right" id="flapR"><span class="front"></span><span class="back"></span></div>
+        <div class="flap bottom" id="flapB"><span class="front"></span><span class="back"></span></div>
+        <div class="flap top" id="flapT"><span class="front"></span><span class="back"></span></div>
       </div>
+
       <canvas class="fx" id="fx"></canvas>
       <p class="hint" id="hint">اضغط على الختم لفتح الدعوة</p>
       <div class="hit" id="hit" role="button" tabindex="0" aria-label="افتح الدعوة"></div>
@@ -76,32 +65,29 @@
 
   <!-- ========== تحت البطاقة ========== -->
   <section class="below">
-    <!-- ===== البطاقة الشخصية ===== -->
-    <div class="pass-section" id="pass-section">
-      <button class="pass" id="pass" data-state="loading" aria-label="البطاقة الشخصية — للاستخدام من قبل فريق الاستقبال">
-        <span class="pass-top">
-          <img src="assets/seal.webp" alt="" class="pass-seal">
+    <div class="pg">
+      <img class="bg" src="assets/scene.webp" alt="">
+      <!-- ===== البطاقة الشخصية: on the same embossed paper, pressed in burgundy ===== -->
+      <div class="pass-section" id="pass-section">
+        <button class="pass" id="pass" data-state="loading" aria-label="البطاقة الشخصية — للاستخدام من قبل فريق الاستقبال">
           <span class="pass-title">البطاقة الشخصية</span>
           <span class="pass-label">حفل زفاف محمد و نور</span>
-        </span>
-        <span class="pass-name" id="passName">…</span>
-        <span class="qr" id="qr"></span>
-        <span class="pass-code" id="passCode"></span>
-        <span class="pill" id="pill">جارِ التحقق…</span>
-        <span class="pass-msg" id="passMsg"></span>
-        <span class="pass-note">لشخص واحد فقط · تُستخدم مرة واحدة عند الدخول</span>
-      </button>
-
-      <p class="pass-hint" id="passHint">عند الوصول اعرض هذه البطاقة على فريق الاستقبال.<br>البطاقة مرتبطة بجوالك ولا تصلح لشخص آخر.</p>
-      <p class="demo-note" id="demoNote" hidden>
-        وضع تجريبي: البيانات محفوظة في هذا المتصفح فقط. الرقم السري للأمن: <b>1234</b>
-        · <button id="demoReset" class="linklike">إعادة ضبط</button>
-      </p>
-    </div>
-
-    <div class="pass-links">
-      <button class="btn" id="backInvite" type="button">الرجوع للدعوة</button>
-      <button class="linklike replay" id="replay" type="button">↺ أعد فتح الظرف</button>
+          <span class="pass-name" id="passName">…</span>
+          <span class="qr" id="qr"></span>
+          <span class="pass-code" id="passCode"></span>
+          <span class="pill" id="pill">جارِ التحقق…</span>
+          <span class="pass-msg" id="passMsg"></span>
+        </button>
+        <p class="pass-hint" id="passHint">لشخص واحد فقط · تُستخدم مرة واحدة عند الدخول<br>اعرضها على فريق الاستقبال عند الوصول</p>
+        <p class="demo-note" id="demoNote" hidden>
+          وضع تجريبي: البيانات محفوظة في هذا المتصفح فقط. الرقم السري للأمن: <b>1234</b>
+          · <button id="demoReset" class="linklike">إعادة ضبط</button>
+        </p>
+      </div>
+      <div class="pass-links">
+        <button class="textlink" id="backInvite" type="button">الرجوع للدعوة</button>
+        <button class="linklike replay" id="replay" type="button">↺ أعد فتح الظرف</button>
+      </div>
     </div>
   </section>
 </main>
