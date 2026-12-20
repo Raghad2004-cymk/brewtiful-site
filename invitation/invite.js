@@ -10,6 +10,17 @@
     if (v != null) el.textContent = v;
   });
   $("#venueLink").href = C.mapsUrl;
+  // the couple's names are drawn as calligraphy images (reed-pen Ruqaa, burgundy ink) so every phone shows them;
+  // if the names in config.js change, plain text is used instead
+  const bare = (t) => (t || "").replace(/[\u064B-\u0652\u0670]/g, "").trim();
+  const baked = { groom: "محمد", bride: "نور" };
+  document.querySelectorAll("[data-name]").forEach((el) => {
+    const who = el.dataset.name, name = C[who] && C[who].name;
+    if (bare(name) === baked[who]) {
+      const img = new Image(); img.src = "assets/name-" + who + ".webp"; img.alt = name; img.className = "name-img";
+      el.appendChild(img);
+    } else el.textContent = name || "";
+  });
 
   // ---------- guest from link ----------
   const qs = new URLSearchParams(location.search);
@@ -183,15 +194,14 @@
   function showPass(on, push) {
     document.body.classList.toggle("view-pass", on);
     window.scrollTo(0, 0);
-    if (on && push) history.pushState({ pass: 1 }, "", "#pass");
+    if (on && push) try { history.pushState({ pass: 1 }, "", "#pass"); } catch (e) {}
     if (!on) requestAnimationFrame(draw);
   }
   $("#toPass").addEventListener("click", () => showPass(true, true));
   $("#backInvite").addEventListener("click", () => { if (history.state && history.state.pass) history.back(); else showPass(false); });
   addEventListener("popstate", () => showPass(!!(history.state && history.state.pass)));
-  if (location.hash === "#pass") history.replaceState(null, "", location.pathname + location.search);
+  try { if (location.hash === "#pass") history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   addEventListener("resize", () => draw());
-  if (!reduce) scene.classList.add("writing");
 
   $("#replay").addEventListener("click", () => {
     if (document.body.classList.contains("view-pass")) { showPass(false); if (history.state && history.state.pass) history.back(); }
