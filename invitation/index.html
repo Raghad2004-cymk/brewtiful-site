@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#efe4d4">
 <meta name="robots" content="noindex">
 <title>دعوة زفاف محمد ونور</title>
-<meta name="claude:search" content="Interactive Arabic wedding invitation: tap the wax seal and embossed floral gatefold doors swing open to reveal the invitation with gold particles and a countdown. Below it, a personal single-use entry pass with a QR code that security staff confirm with a PIN.">
+<meta name="claude:search" content="Interactive Arabic wedding invitation: tap the wax seal, it cracks in two and the embossed floral paper gatefold doors fold open to reveal the invitation and a countdown. Below it, a personal single-use entry pass with a QR code that security staff confirm with a PIN.">
 
 <link rel="preload" href="assets/door-left.webp" as="image">
 <link rel="preload" href="assets/door-right.webp" as="image">
@@ -58,17 +58,23 @@
 
       <canvas class="fx" id="fx"></canvas>
 
-      <div class="doors" id="doors">
-        <div class="door left"><div class="face front"></div><div class="face back"></div></div>
-        <div class="door right"><div class="face front"></div><div class="face back"></div></div>
-      </div>
+      <div class="cast" id="cast"></div>
 
-      <button class="seal" id="seal" aria-label="افتح الدعوة">
-        <span class="half a"></span><span class="half b"></span>
-      </button>
-      <div class="to-guest" id="toGuest" hidden></div>
-      <div class="hint" id="hint">اضغط على الختم لفتح الدعوة</div>
+      <div class="doors" id="doors" role="button" tabindex="0" aria-label="افتح الدعوة">
+        <div class="door left">
+          <div class="seg s1"><div class="face front"></div><div class="face back"></div>
+            <div class="seg s2"><div class="face front"></div><div class="face back"></div><span class="wax a"></span></div>
+          </div>
+        </div>
+        <div class="door right">
+          <div class="seg s1"><div class="face front"></div><div class="face back"></div>
+            <div class="seg s2"><div class="face front"></div><div class="face back"></div><span class="wax b"></span></div>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <p class="hint" id="hint">اضغط على الختم، أو اسحب الباب بإصبعك</p>
 
     <a class="scroll-cue" href="#pass-section" id="scrollCue">
       <span>بطاقتك الشخصية</span>

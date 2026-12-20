@@ -22,27 +22,179 @@
   const card = $("#card");
   let opened = false;
 
-  function open() {
+  let audio = null;
+  function sound(kind, len) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const ac = audio, t0 = ac.currentTime, dur = kind === "crack" ? 0.09 : (len || 1.3);
+      const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (kind === "crack" ? Math.pow(1 - i / d.length, 3) : 1);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const f = ac.createBiquadFilter(); f.type = "bandpass";
+      f.frequency.value = kind === "crack" ? 2600 : 1400; f.Q.value = kind === "crack" ? 1.2 : 0.6;
+      const g = ac.createGain();
+      if (kind === "crack") { g.gain.setValueAtTime(0.5, t0); }
+      else { // paper rustle: a few soft swells
+        g.gain.setValueAtTime(0, t0);
+        [0.05, 0.3, 0.6, 0.9].filter((t) => t < dur - 0.3).forEach((t, i) => {
+          g.gain.linearRampToValueAtTime(0.11 - i * 0.02, t0 + t + 0.08);
+          g.gain.linearRampToValueAtTime(0.015, t0 + t + 0.3);
+        });
+        g.gain.linearRampToValueAtTime(0, t0 + dur);
+      }
+      src.connect(f).connect(g).connect(ac.destination); src.start();
+    } catch (e) {}
+  }
+
+  // ================= doors: opened by hand =================
+  // Each flap has an angle th (0 = closed, 180 = laid open). A finger can drag it,
+  // or a tap plays a "hand" that lifts the edge, hesitates, pulls, and lets it fall.
+  const doorsEl = $("#doors");
+  const mk = (side, sign) => ({ el: doorsEl.querySelector(".door." + side), s2: doorsEl.querySelector("." + side + " .s2"),
+    sign, th: 0, vel: 0, flex: 0, mode: "idle", t0: 0, rustled: false });
+  const D = [mk("right", 1), mk("left", -1)]; // right flap first, like a person would
+  let cracked = false, running = 0, lastT = 0;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  const easeInOut = (x) => 0.5 - Math.cos(Math.PI * x) / 2;
+
+  function apply(d) {
+    d.el.style.transform = `rotateY(${d.sign * d.th}deg)`;
+    d.s2.style.transform = `rotateY(${d.sign * d.flex}deg)`;
+    const k = d.th / 180;
+    d.el.style.setProperty("--f", (Math.sin(Math.min(d.th, 90) * Math.PI / 180) * 0.6).toFixed(3));
+    d.el.style.setProperty("--b", (0.9 - k * 0.8).toFixed(3));
+  }
+  function applyCast() {
+    const lo = Math.min(D[0].th, D[1].th), hi = Math.max(D[0].th, D[1].th);
+    card.style.setProperty("--c0", clamp(Math.sin(hi * Math.PI / 90) * 1.2, 0, 1).toFixed(3));
+    card.style.setProperty("--c1", (Math.sin(clamp(hi, 0, 180) * Math.PI / 180) * 0.9).toFixed(3));
+  }
+
+  // scripted hand path (ms → degrees)
+  function handPath(t) {
+    if (t < 380) return 15 * easeOut(t / 380);                      // fingernail lifts the edge
+    if (t < 540) return 15 + 2 * ((t - 380) / 160);                 // tiny hesitation
+    if (t < 1380) return 17 + 135 * easeInOut((t - 540) / 840);     // pull it across
+    return null;                                                     // let go
+  }
+
+  function step(now) {
+    const dt = Math.min(0.033, (now - (lastT || now)) / 1000 || 0.016);
+    lastT = now;
+    let active = false;
+    for (const d of D) {
+      const prev = d.th;
+      if (d.mode === "hand") {
+        const t = now - d.t0;
+        if (t >= 0) {
+          if (!d.rustled) { d.rustled = true; sound("rustle", 1.3); }
+          const v = handPath(t);
+          if (v == null) d.mode = "free"; else d.th = v;
+        }
+        active = true;
+      } else if (d.mode === "drag") {
+        d.th += (d.target - d.th) * 0.45;
+        active = true;
+      } else if (d.mode === "free") {
+        // gravity: past upright it falls open, before upright it falls back closed
+        const acc = -Math.cos(d.th * Math.PI / 180) * 1500 - d.vel * 1.4;
+        d.vel += acc * dt;
+        d.th += d.vel * dt;
+        if (d.th >= 180) { d.th = 180; d.vel = Math.abs(d.vel) > 60 ? -d.vel * 0.22 : 0; if (!d.vel) { d.mode = "rest"; if (navigator.vibrate) navigator.vibrate(8); } }
+        if (d.th <= 0) { d.th = 0; d.vel = Math.abs(d.vel) > 60 ? -d.vel * 0.18 : 0; if (!d.vel) d.mode = "idle"; }
+        active = true;
+      }
+      if (d.mode !== "free") d.vel = (d.th - prev) / dt;
+      // paper flex: the pulled edge leads a little while a hand moves it, lags when it falls freely
+      const lead = d.mode === "hand" || d.mode === "drag" ? 1 : -0.6;
+      const fT = clamp((d.vel / 45) * lead, -8, 8) * (d.th > 0.5 && d.th < 179.5 ? 1 : 0);
+      d.flex += (fT - d.flex) * 0.18;
+      if (Math.abs(d.flex) > 0.05) active = true;
+      apply(d);
+    }
+    applyCast();
+    if (D.every((d) => d.mode === "rest")) finish();
+    running = active ? requestAnimationFrame(step) : 0;
+    if (!running) lastT = 0;
+  }
+  const kick = () => { if (!running) running = requestAnimationFrame(step); };
+
+  function crack() {
+    if (cracked) return;
+    cracked = true;
+    askTilt();
+    card.classList.add("cracked");
+    sound("crack");
+    if (navigator.vibrate) navigator.vibrate(22);
+    crumbs();
+  }
+  function autoOpen() {
+    crack();
+    if (reduce) { D.forEach((d) => { d.th = 180; d.mode = "rest"; apply(d); }); finish(); return; }
+    const now = performance.now();
+    let delay = 380;
+    for (const d of D) {
+      if (d.mode === "rest" || d.mode === "drag") continue;
+      if (d.th > 100) { d.mode = "free"; continue; }
+      d.mode = "hand"; d.rustled = false; d.t0 = now + delay; delay += 560;
+    }
+    kick();
+  }
+  function finish() {
     if (opened) return;
     opened = true;
-    if (navigator.vibrate) navigator.vibrate([18, 40, 26]);
-    askTilt();
-    burst();
     card.classList.add("opened");
     document.body.classList.add("is-open");
-    setTimeout(() => $("#doors").classList.add("gone"), reduce ? 50 : 2200);
+    setTimeout(() => doorsEl.classList.add("gone"), 300);
     ambient();
   }
-  $("#seal").addEventListener("click", open);
-  $("#doors").addEventListener("click", open);
-  document.addEventListener("keydown", (e) => { if (!opened && (e.key === "Enter" || e.key === " ")) open(); });
+
+  // ---- finger ----
+  let ptr = null;
+  doorsEl.addEventListener("pointerdown", (e) => {
+    if (opened) return;
+    const r = card.getBoundingClientRect(), half = r.width / 2;
+    const d = e.clientX - r.left >= half ? D[0] : D[1];
+    if (d.mode === "rest") return;
+    crack();
+    const edge0 = half * Math.cos(d.th * Math.PI / 180); // where the free edge is now (from its hinge)
+    ptr = { id: e.pointerId, d, x0: e.clientX, y0: e.clientY, t: performance.now(), edge0, half, moved: false };
+    doorsEl.setPointerCapture(e.pointerId);
+  });
+  doorsEl.addEventListener("pointermove", (e) => {
+    if (!ptr || e.pointerId !== ptr.id) return;
+    const dx = e.clientX - ptr.x0;
+    if (!ptr.moved && Math.hypot(dx, e.clientY - ptr.y0) < 8) return;
+    if (!ptr.moved) { ptr.moved = true; ptr.d.mode = "drag"; sound("rustle", 0.8); }
+    // the right flap opens by pulling right, the left flap by pulling left
+    const edge = ptr.edge0 + (ptr.d.sign > 0 ? -dx : dx) * 1.25;
+    ptr.d.target = Math.acos(clamp(edge / ptr.half, -1, 1)) * 180 / Math.PI;
+    kick();
+  });
+  function release(e) {
+    if (!ptr || e.pointerId !== ptr.id) return;
+    const p = ptr; ptr = null;
+    if (!p.moved) { autoOpen(); return; }
+    p.d.mode = "free";
+    // a flick in the opening direction carries it over
+    if (p.d.vel > 250 && p.d.th > 35) p.d.vel = Math.max(p.d.vel, 500);
+    kick();
+  }
+  doorsEl.addEventListener("pointerup", release);
+  doorsEl.addEventListener("pointercancel", release);
+  doorsEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); autoOpen(); } });
 
   $("#replay").addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     setTimeout(() => {
-      opened = false;
-      $("#doors").classList.remove("gone");
-      card.classList.remove("opened");
+      opened = false; cracked = false;
+      D.forEach((d) => { d.th = 0; d.vel = 0; d.flex = 0; d.mode = "idle"; apply(d); });
+      applyCast();
+      doorsEl.classList.remove("gone");
+      card.classList.remove("opened", "cracked");
+      document.body.classList.remove("is-open");
     }, reduce ? 0 : 500);
   });
 
@@ -83,15 +235,14 @@
   const W = () => cv.width / Math.min(2, devicePixelRatio || 1);
   const H = () => cv.height / Math.min(2, devicePixelRatio || 1);
   const golds = ["#e8cf96", "#d4b06a", "#c39a55", "#f3e2b8", "#fff4d8"];
-  function burst() {
+  function crumbs() {
     if (reduce) return;
-    const cx = W() / 2, cy = H() * 0.5;
-    for (let i = 0; i < 90; i++) {
-      const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 5.5;
-      parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5, g: 0.07, r: 1 + Math.random() * 2.4,
-        life: 1, decay: 0.007 + Math.random() * 0.012, c: golds[(Math.random() * golds.length) | 0], spark: true });
+    const cx = W() / 2, cy = H() * 0.501;
+    for (let i = 0; i < 14; i++) {
+      parts.push({ x: cx + (Math.random() - 0.5) * 6, y: cy + (Math.random() - 0.5) * W() * 0.18, vx: (Math.random() - 0.5) * 1.6,
+        vy: -0.5 - Math.random() * 1.2, g: 0.16, r: 0.6 + Math.random() * 1.3, life: 1, decay: 0.012,
+        c: Math.random() < 0.5 ? "#6e1a22" : "#8b2a33", crumb: true });
     }
-    for (let i = 0; i < 26; i++) petal(true);
     loop();
   }
   function petal(top) {
@@ -129,6 +280,7 @@
           ctx.fillStyle = "rgba(200,150,120,.25)"; ctx.beginPath(); ctx.ellipse(p.r * 0.2, 0, p.r * 0.5, p.r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         } else {
+          if (p.crumb) { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r * 1.6, p.r); continue; }
           ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 6;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
         }
@@ -200,7 +352,7 @@
     pass.dataset.state = state;
     msg.textContent = "";
     drawQR(state === "valid");
-    if (data && data.name) { $("#passName").textContent = data.name; $("#toGuest").textContent = "دعوة خاصة لـ " + data.name; $("#toGuest").hidden = false; }
+    if (data && data.name) { $("#passName").textContent = data.name; }
     if (data && data.code) $("#passCode").textContent = data.code;
     switch (state) {
       case "valid": pill.textContent = "صالحة للدخول · شخص واحد"; break;
