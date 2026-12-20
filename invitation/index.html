@@ -6,12 +6,9 @@
 <meta name="theme-color" content="#efe9df">
 <meta name="robots" content="noindex">
 <title>دعوة زفاف محمد ونور</title>
-<meta name="claude:search" content="Interactive Arabic wedding invitation in ivory and burgundy: a full-screen envelope of blind-embossed roses sealed with a burgundy MN wax seal; tap the seal and the four flaps fold open onto an embossed cotton-paper arch of climbing roses with a burgundy bow, where the invitation writes itself in burgundy letterpress. The words البطاقة الشخصية at the bottom open the personal single-use entry pass on the same embossed paper, with a QR code that security staff confirm with a PIN.">
+<meta name="claude:search" content="Interactive Arabic wedding invitation in ivory and burgundy: a full-screen envelope of blind-embossed roses sealed with a burgundy MN wax seal; tap the seal and a short film shows the real envelope opening — the seal lifts with the top flap, then the sides and bottom unfold — onto an embossed cotton-paper arch of climbing roses with a burgundy bow, where the invitation writes itself in burgundy letterpress. The words البطاقة الشخصية at the bottom open the personal single-use entry pass on the same embossed paper, with a QR code that security staff confirm with a PIN.">
 
-<link rel="preload" href="assets/flap-top.webp" as="image">
-<link rel="preload" href="assets/flap-left.webp" as="image">
-<link rel="preload" href="assets/flap-right.webp" as="image">
-<link rel="preload" href="assets/flap-bottom.webp" as="image">
+<link rel="preload" href="assets/open-poster.jpg" as="image">
 <link rel="preload" href="assets/scene.webp" as="image">
 <link rel="stylesheet" href="invite.css">
 </head>
@@ -49,12 +46,9 @@
         </div>
       </div>
 
-      <!-- the envelope: one embossed photograph cut into its four flaps; the MN seal rides on the top flap -->
+      <!-- the envelope: a short film of the real embossed envelope opening; it ends on the invitation -->
       <div class="envelope" id="envelope">
-        <div class="flap left" id="flapL"><span class="front"></span><span class="back"></span></div>
-        <div class="flap right" id="flapR"><span class="front"></span><span class="back"></span></div>
-        <div class="flap bottom" id="flapB"><span class="front"></span><span class="back"></span></div>
-        <div class="flap top" id="flapT"><span class="front"></span><span class="back"></span></div>
+        <video id="film" src="assets/open.mp4" poster="assets/open-poster.jpg" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
       </div>
 
       <canvas class="fx" id="fx"></canvas>

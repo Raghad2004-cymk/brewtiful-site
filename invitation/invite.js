@@ -32,11 +32,11 @@
   if (!gid && API.demo) { gid = "G001"; tok = "demo1234abcd"; }
 
   // ================= envelope → invitation =================
-  // V holds every moving part (0→1): t top flap (with the seal), b bottom flap, s side flaps, z settle.
+  // The opening is filmed: a real embossed envelope whose seal lifts with the top flap, then the sides and bottom unfold.
+  // Its last frame is the invitation itself, so the page simply fades from the film to the live arch and writes the words.
   const stage = $("#stage"), world = $("#world"), hit = $("#hit"), hint = $("#hint"), envelope = $("#envelope");
-  const els = { t: [$("#flapT")], b: [$("#flapB")], s: [$("#flapL"), $("#flapR")] };
-  const V = { t: 0, b: 0, s: 0, z: 0 };
-  let opened = false, cracked = false, seq = null;
+  const film = $("#film");
+  let opened = false, cracked = false;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -71,46 +71,8 @@
     } catch (e) {}
   }
 
-  function draw() {
-    for (const k of ["t", "b", "s"]) for (const el of els[k]) {
-      el.style.setProperty("--a", V[k].toFixed(4));
-      el.style.setProperty("--sh", (0.4 * Math.sin(clamp(V[k], 0, 0.5) * Math.PI)).toFixed(3));
-    }
-    world.style.setProperty("--ws", lerp(1.06, 1, V.z).toFixed(4));
-  }
 
-  // ---- timeline runner: steps of {to:{key:value}, d(ms), e, at} played in order ----
-  function play(steps, done) {
-    stop();
-    const run = { i: 0, t0: 0, from: null, raf: 0 };
-    seq = run;
-    const next = () => {
-      if (seq !== run) return;
-      const s = steps[run.i];
-      if (!s) { seq = null; if (done) done(); return; }
-      run.from = {}; for (const k in s.to) run.from[k] = V[k];
-      run.t0 = performance.now();
-      if (s.at) s.at();
-      run.raf = requestAnimationFrame(tick);
-    };
-    const tick = (now) => {
-      if (seq !== run) return;
-      const s = steps[run.i], t = s.d ? clamp((now - run.t0) / s.d, 0, 1) : 1, e = (s.e || easeInOut)(t);
-      for (const k in s.to) V[k] = lerp(run.from[k], s.to[k], e);
-      draw();
-      if (t < 1) run.raf = requestAnimationFrame(tick); else { run.i++; next(); }
-    };
-    next();
-  }
-  function stop() { if (seq) { cancelAnimationFrame(seq.raf); seq = null; } }
 
-  // a hand lifts the top flap by its tip (the seal comes with it), then the others fall open
-  const restSteps = () => [
-    { to: { t: 1 }, d: 1000 * (1 - V.t) + 150, e: V.t < 0.1 ? easeInOut : easeOut, at: () => sound("rustle", 1.1) },
-    { to: { s: 0.25, b: 0.2 }, d: 380, e: easeIn },
-    { to: { s: 1, b: 1, z: 1 }, d: 900, e: easeOut, at: () => sound("rustle", 1.2) },
-    { to: {}, d: 10, at: () => { envelope.classList.add("gone"); stage.classList.add("reveal"); } }
-  ];
   function crack() {
     if (cracked) return;
     cracked = true;
@@ -119,12 +81,26 @@
     sound("peel");
     if (navigator.vibrate) navigator.vibrate(12);
   }
-  function autoOpen() {
-    crack();
-    if (reduce) { Object.assign(V, { t: 1, b: 1, s: 1, z: 1 }); draw(); envelope.classList.add("gone"); stage.classList.add("reveal"); finish(); return; }
-    const lift = V.t < 0.07 ? [{ to: { t: 0.07 }, d: 380, e: easeOut }, { to: { t: 0.08 }, d: 170, e: linear }] : [];
-    play([...lift, ...restSteps()], finish);
+  let landed = false;
+  function land() { // the film reached the invitation: hand over to the live page
+    if (landed) return;
+    landed = true;
+    stage.classList.add("reveal");
+    envelope.classList.add("fade");
+    setTimeout(() => { envelope.classList.add("gone"); finish(); }, 750);
   }
+  function autoOpen() {
+    if (cracked) return;
+    crack();
+    if (reduce) { land(); return; }
+    setTimeout(() => sound("rustle", 1.4), 500);
+    setTimeout(() => sound("rustle", 1.2), 2300);
+    const p = film.play();
+    if (p && p.catch) p.catch(() => land());
+  }
+  film.addEventListener("timeupdate", () => { if (film.duration && film.currentTime >= film.duration - 0.25) land(); });
+  film.addEventListener("ended", land);
+  film.addEventListener("error", () => { if (cracked) land(); });
   function finish() {
     if (opened) return;
     opened = true;
@@ -133,32 +109,7 @@
     ambient();
   }
 
-  // ---- finger: drag up from the seal to lift the top flap ----
-  let ptr = null;
-  hit.addEventListener("pointerdown", (e) => {
-    if (opened || seq) return;
-    ptr = { id: e.pointerId, y0: e.clientY, x0: e.clientX, t0: V.t, moved: false, hist: [] };
-    hit.setPointerCapture(e.pointerId);
-  });
-  hit.addEventListener("pointermove", (e) => {
-    if (!ptr || e.pointerId !== ptr.id) return;
-    const dy = e.clientY - ptr.y0;
-    if (!ptr.moved && Math.hypot(e.clientX - ptr.x0, dy) < 8) return;
-    if (!ptr.moved) { ptr.moved = true; crack(); ptr.t0 = V.t; }
-    V.t = clamp(ptr.t0 - dy / (stage.clientHeight * 0.45), 0, 1);
-    ptr.hist.push([performance.now(), V.t]); if (ptr.hist.length > 6) ptr.hist.shift();
-    draw();
-  });
-  function release(e) {
-    if (!ptr || e.pointerId !== ptr.id) return;
-    const p = ptr; ptr = null;
-    if (!p.moved) { autoOpen(); return; }
-    const h = p.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) * 1000 : 0;
-    if (V.t > 0.35 || v > 1.2) play(restSteps(), finish);
-    else play([{ to: { t: 0 }, d: 320, e: easeOut }]);
-  }
-  hit.addEventListener("pointerup", release);
-  hit.addEventListener("pointercancel", release);
+  hit.addEventListener("click", autoOpen);
   hit.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); autoOpen(); } });
 
   // ---- the personal pass lives on its own screen ----
@@ -175,17 +126,14 @@
   $("#replay").addEventListener("click", () => {
     if (document.body.classList.contains("view-pass")) { showPass(false); if (history.state && history.state.pass) history.back(); }
     setTimeout(() => {
-      stop();
-      opened = false; cracked = false;
-      Object.assign(V, { t: 0, b: 0, s: 0, z: 0 });
+      opened = false; cracked = false; landed = false;
+      film.pause(); film.load();
       stage.classList.remove("opened", "cracked", "reveal");
-      envelope.classList.remove("gone");
+      envelope.classList.remove("gone", "fade");
       document.body.classList.remove("is-open");
       world.style.removeProperty("--px"); world.style.removeProperty("--py");
-      draw();
     }, 50);
   });
-  draw();
 
   // ---------- parallax (mouse / phone motion) once open ----------
   let tiltOn = false;

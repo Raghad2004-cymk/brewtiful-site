@@ -72,28 +72,13 @@ a{color:inherit;text-decoration:none}
 #venueLink{transition:transform .2s}
 #venueLink:active{transform:scale(.95)}
 
-/* ---- the envelope: four embossed flaps cut from one photograph, folding open on their outer edges ---- */
-.envelope{position:absolute;inset:0;z-index:8;perspective:1300px;pointer-events:none}
+/* ---- the envelope: the opening film, framed exactly like the invitation picture ---- */
+.envelope{position:absolute;inset:0;z-index:8;background:#efe9df;transition:opacity .75s ease}
+.envelope.fade{opacity:0}
 .envelope.gone{display:none}
-.flap{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 9 / 16));aspect-ratio:9/16;translate:-50% -50%;
-  transform-style:preserve-3d;will-change:transform;opacity:calc((1 - var(--a,0)) * 6)}
-.flap > span{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:0 0/100% 100% no-repeat}
-.flap .front{filter:drop-shadow(0 0 calc(.2cqw + var(--a,0) * 2.5cqw) rgba(70,48,30,calc(.12 + var(--a,0) * .3)))}
-.flap .front::after{content:"";position:absolute;inset:0;background:#3b2a1c;opacity:var(--sh,0);-webkit-mask:inherit;mask:inherit}
-.flap .back{background:#ece4d8}
-.flap.top{z-index:4;transform-origin:50% 0;transform:rotateX(calc(var(--a,0) * 172deg))}
-.flap.bottom{z-index:3;transform-origin:50% 100%;transform:rotateX(calc(var(--a,0) * -172deg))}
-.flap.left{z-index:2;transform-origin:0 50%;transform:rotateY(calc(var(--a,0) * -172deg))}
-.flap.right{z-index:2;transform-origin:100% 50%;transform:rotateY(calc(var(--a,0) * 172deg))}
-.flap.top > *{--img:url(assets/flap-top.webp)}.flap.bottom > *{--img:url(assets/flap-bottom.webp)}
-.flap.left > *{--img:url(assets/flap-left.webp)}.flap.right > *{--img:url(assets/flap-right.webp)}
-.flap .front{background-image:var(--img);-webkit-mask:var(--img) 0 0/100% 100%;mask:var(--img) 0 0/100% 100%}
-.flap .front::after{-webkit-mask:var(--img) 0 0/100% 100%;mask:var(--img) 0 0/100% 100%}
-.flap .back{-webkit-mask:var(--img) 0 0/100% 100%;mask:var(--img) 0 0/100% 100%}
-.flap.top .back,.flap.bottom .back{transform:rotateX(180deg)}
-.flap.left .back,.flap.right .back{transform:rotateY(180deg)}
-.stage:not(.cracked) .flap.top{animation:breathe 3s ease-in-out infinite}
-@keyframes breathe{50%{transform:rotateX(2deg)}}
+.envelope video{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 9 / 16));aspect-ratio:9/16;object-fit:cover;translate:-50% -50%;display:block;pointer-events:none}
+.stage:not(.cracked) .envelope video{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{scale:1.012}}
 
 .fx{position:absolute;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
 .hit{position:absolute;inset:0;z-index:13;cursor:pointer;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}
