@@ -46,14 +46,16 @@
   function sound(kind, len) {
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      const ac = audio, t0 = ac.currentTime, dur = kind === "crack" ? 0.09 : (len || 1.3);
+      const peel = kind === "peel";
+      const ac = audio, t0 = ac.currentTime, dur = peel ? 0.22 : (len || 1.3);
       const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (kind === "crack" ? Math.pow(1 - i / d.length, 3) : 1);
+      // peel: soft crackle of paper letting go of the wax
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (peel ? (Math.random() < 0.08 ? 1 : 0.25) * (1 - i / d.length) : 1);
       const src = ac.createBufferSource(); src.buffer = buf;
       const fl = ac.createBiquadFilter(); fl.type = "bandpass";
-      fl.frequency.value = kind === "crack" ? 2600 : 1400; fl.Q.value = kind === "crack" ? 1.2 : 0.6;
+      fl.frequency.value = peel ? 1800 : 1400; fl.Q.value = peel ? 0.9 : 0.6;
       const g = ac.createGain();
-      if (kind === "crack") { g.gain.setValueAtTime(0.5, t0); }
+      if (peel) { g.gain.setValueAtTime(0.22, t0); }
       else { // paper slide: a few soft swells
         g.gain.setValueAtTime(0, t0);
         [0.05, 0.3, 0.6, 0.9].filter((t) => t < dur - 0.3).forEach((t, i) => {
@@ -140,9 +142,8 @@
     cracked = true;
     askTilt();
     scene.classList.add("cracked");
-    sound("crack");
-    if (navigator.vibrate) navigator.vibrate(22);
-    crumbs();
+    sound("peel");
+    if (navigator.vibrate) navigator.vibrate(12);
   }
   function autoOpen() {
     crack();
@@ -254,17 +255,6 @@
   const W = () => cv.width / Math.min(2, devicePixelRatio || 1);
   const H = () => cv.height / Math.min(2, devicePixelRatio || 1);
   const golds = ["#e8cf96", "#d4b06a", "#c39a55", "#f3e2b8", "#fff4d8"];
-  function crumbs() {
-    if (reduce) return;
-    const fr = cv.getBoundingClientRect(), wr = $("#waxB").getBoundingClientRect();
-    const cx = wr.left + wr.width / 2 - fr.left, cy = wr.top + wr.height * 0.56 - fr.top;
-    for (let i = 0; i < 14; i++) {
-      parts.push({ x: cx + (Math.random() - 0.5) * wr.width * 0.8, y: cy + (Math.random() - 0.5) * 4,  vx: (Math.random() - 0.5) * 1.6,
-        vy: -0.5 - Math.random() * 1.2, g: 0.16, r: 0.6 + Math.random() * 1.3, life: 1, decay: 0.012,
-        c: Math.random() < 0.5 ? "#6e1a22" : "#8b2a33", crumb: true });
-    }
-    loop();
-  }
   function petal(top) {
     parts.push({ x: Math.random() * W(), y: top ? -20 - Math.random() * H() * 0.6 : -20, vx: -0.3 + Math.random() * 0.6,
       vy: 0.6 + Math.random() * 0.9, g: 0, r: 4 + Math.random() * 4, rot: Math.random() * 6, vr: -0.04 + Math.random() * 0.08,

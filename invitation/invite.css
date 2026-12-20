@@ -43,32 +43,26 @@ a{color:inherit;text-decoration:none}
 .flap-out::after{display:none}
 .flap-in{--fs:var(--fsi,0)}
 
-/* wax seal over the flap tip; it cracks along a jagged line: the top rides the flap, the bottom stays on the pocket */
-.wax{position:absolute;width:22cqw;aspect-ratio:1;background:url(assets/seal.webp) center/contain no-repeat;
-  filter:drop-shadow(0 .7cqw .8cqw rgba(30,0,5,.5));pointer-events:none}
-.wax.top{left:50%;top:79cqw;margin:-11cqw 0 0 -11cqw;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  clip-path:polygon(0 0,100% 0,100% 55%,87% 59%,73% 53%,60% 61%,47% 54%,33% 60%,19% 53%,0 58%)}
-.wax.bottom{left:39cqw;top:calc(var(--et) + 68cqw);z-index:8;
-  clip-path:polygon(0 58%,19% 53%,33% 60%,47% 54%,60% 61%,73% 53%,87% 59%,100% 55%,100% 100%,0 100%)}
-.scene:not(.cracked) .wax.top{animation:pulse 2.6s ease-in-out infinite}
-.scene:not(.cracked) .wax.bottom{animation:pulseB 2.6s ease-in-out infinite}
+/* wax seal over the flap tip: it stays whole, stuck to the flap, and peels off the pocket as the flap lifts */
+.wax{position:absolute;left:50%;top:79cqw;width:22cqw;aspect-ratio:1;margin:-11cqw 0 0 -11cqw;
+  background:url(assets/seal.webp) center/contain no-repeat;pointer-events:none;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  filter:drop-shadow(0 .7cqw .8cqw rgba(30,0,5,.5));transition:filter .4s}
+.scene:not(.cracked) .wax{animation:pulse 2.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.035)}}
-@keyframes pulseB{0%,100%{transform:translateY(var(--ey,0px)) scale(1)}50%{transform:translateY(var(--ey,0px)) scale(1.035)}}
-.cracked .wax.top{animation:crackT .35s ease-out forwards}
-@keyframes crackT{40%{transform:scale(.96)}100%{transform:translateY(-.5cqw) rotate(-1.5deg)}}
-.cracked .wax.bottom{transform:translateY(calc(var(--ey,0px) + .3cqw)) rotate(1.2deg)}
+.cracked .wax{filter:drop-shadow(0 1.4cqw 1.6cqw rgba(30,0,5,.45))}
 
 /* the card: script sets its box (--cl/--ct/--cw/--ch, px) from "inside the envelope" to "the whole screen" */
 .card{position:absolute;z-index:4;left:var(--cl,13cqw);top:var(--ct,30cqw);width:var(--cw,74cqw);height:var(--ch,104.7cqw);
   transform:rotate(var(--cr,0deg));container-type:size;will-change:left,top,width,height}
 .scene.out .card{z-index:9}
 /* nine-slice: the garlands keep their shape, only the plain middle of the paper grows with the screen */
-.paper{position:absolute;inset:0;border-style:solid;border-width:27.27cqw 0 30.91cqw;
-  border-image:url(assets/card.webp) 300 0 340 0 fill stretch;
+.paper{position:absolute;inset:0;border-style:solid;border-width:40cqw 0 40cqw;
+  border-image:url(assets/card.webp) 440 0 440 0 fill stretch;
   filter:drop-shadow(0 .5cqw .8cqw rgba(20,0,4,.3)) drop-shadow(0 3cqw 4cqw rgba(20,0,4,var(--csh,0)));
   transition:transform .4s ease-out;color:var(--ink);--xh:clamp(0px,calc(100cqh - 141.47cqw),80cqw)}
-/* positioned inside the border-image borders (27.27cqw top, 30.91cqw bottom) */
-.content{position:absolute;inset-inline:7cqw;top:calc(var(--xh)*.06 - 4.3cqw);bottom:calc(min(var(--xh)*.3,19cqw) - 2.9cqw);
+/* positioned against the border-image borders (40cqw top and bottom); text may run between the corner ornaments */
+.content{position:absolute;inset-inline:11cqw;top:calc(min(var(--xh)*.1,3cqw) - 15cqw);bottom:calc(min(var(--xh)*.16,12cqw) - 12cqw);
   display:flex;flex-direction:column;justify-content:space-evenly;text-align:center}
 .t{line-height:1.5}
 .opening{font-size:5.4cqw}
@@ -86,7 +80,7 @@ a{color:inherit;text-decoration:none}
 .big{font-size:calc(15cqw + min(var(--xh)*.06,3cqw));font-weight:700;line-height:1.3;display:flex;justify-content:center}
 .name-img{height:1.12em;width:auto;display:block;margin:.05em 0 .1em}
 /* the MN seal as a small crest, only once the card has room (full screen) */
-.crest{display:block;margin:0 auto;width:min(var(--xh)*.2,15cqw);height:auto;filter:drop-shadow(0 .4cqw .5cqw rgba(60,0,10,.3))}
+.crest{display:block;margin:0 auto;width:min(var(--xh)*.2,12cqw);height:auto;filter:drop-shadow(0 .4cqw .5cqw rgba(60,0,10,.3))}
 /* hairline gold divider with a small diamond */
 .orn{display:block;height:3cqw;margin:0 auto;width:46cqw;
   background:linear-gradient(90deg,transparent,rgba(156,120,56,.75) 30%,transparent 46%,transparent 54%,rgba(156,120,56,.75) 70%,transparent) 0 50%/100% 1px no-repeat;
@@ -106,7 +100,7 @@ a{color:inherit;text-decoration:none}
 .ink{font-family:RuqaaInk,Ruqaa,serif;font-palette:--bordeaux;color:#5c0e1e;padding-inline:2cqw}
 @supports not (font-palette:normal){.ink{font-family:Ruqaa}}
 
-.to-pass{position:absolute;left:50%;bottom:min(var(--xh)*.06,4cqw);transform:translateX(-50%);white-space:nowrap;
+.to-pass{position:absolute;left:50%;bottom:calc(min(var(--xh)*.06,4cqw) - 17cqw);transform:translateX(-50%);white-space:nowrap;
   font-size:5cqw;font-weight:700;color:#f6ead2;padding:2cqw 8cqw 2.6cqw;border-radius:1.2cqw;letter-spacing:.3px;
   background:linear-gradient(180deg,#7a1a2c,#5c0e1e);border:1px solid #b8914f;
   box-shadow:inset 0 0 0 .7cqw #5c0e1e,inset 0 0 0 calc(.7cqw + 1px) rgba(214,178,110,.7),0 1cqw 2.4cqw rgba(92,14,30,.28);
