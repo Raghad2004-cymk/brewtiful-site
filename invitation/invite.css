@@ -1,3 +1,8 @@
+/* Amiri: a classic book naskh, so the words read as printed (letterpress) rather than handwritten */
+@font-face{font-family:Amiri;font-weight:400;font-display:swap;src:url(fonts/Amiri-Arabic-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Amiri;font-weight:700;font-display:swap;src:url(fonts/Amiri-Arabic-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Amiri;font-weight:400;font-display:swap;src:url(fonts/Amiri-Latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Amiri;font-weight:700;font-display:swap;src:url(fonts/Amiri-Latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:Ruqaa;font-weight:400;font-display:swap;src:url(fonts/ArefRuqaa-Regular.ttf) format('truetype')}
 @font-face{font-family:Ruqaa;font-weight:700;font-display:swap;src:url(fonts/ArefRuqaa-Bold.ttf) format('truetype')}
 /* Aref Ruqaa Ink: a colour font whose strokes fade like a reed pen running dry; recoloured to burgundy ink */
@@ -14,7 +19,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:Ruqaa,serif;color:var(--on-velvet);min-height:100svh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;background:#e9e2d7}
+body{font-family:Amiri,serif;color:var(--on-velvet);min-height:100svh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;background:#e9e2d7}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:url(assets/scene.webp) center/cover;filter:blur(18px) brightness(.97);transform:scale(1.1)}
 main{position:relative;z-index:1}
@@ -23,15 +28,15 @@ a{color:inherit;text-decoration:none}
 
 /* ================= hero ================= */
 .hero{height:100svh;display:flex;justify-content:center;position:relative;overflow:hidden}
-.stage{position:relative;width:min(100vw,600px,62svh);height:100%;overflow:hidden;container-type:inline-size;perspective:1400px;background:#e9dfd3}
+.stage{position:relative;width:min(100vw,600px,50svh);height:100%;overflow:hidden;container-type:inline-size;perspective:1400px;background:#eee7dc}
 
 /* ---- the invitation: one 9:16 embossed picture that covers the screen ---- */
-.world{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 9 / 16));aspect-ratio:9/16;
-  transform:translate(-50%,-50%) scale(var(--ws,1)) translate(var(--px,0px),var(--py,0px));transition:transform .6s ease-out;container-type:inline-size}
+.world{position:absolute;left:50%;bottom:0;width:max(100%,calc(100svh * 1080 / 2340));aspect-ratio:1080/2340;transform-origin:50% 100%;
+  transform:translate(-50%,0) scale(var(--ws,1)) translate(var(--px,0px),var(--py,0px));transition:transform .6s ease-out;container-type:inline-size}
 .bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* the words, pressed in burgundy into the cotton, inside the arch */
-.sky{position:absolute;left:19.5%;right:19.5%;top:15.5%;bottom:23.5%;display:flex;flex-direction:column;justify-content:space-evenly;
+.sky{position:absolute;left:18.5%;right:19.5%;top:32.5%;bottom:23.5%;display:flex;flex-direction:column;justify-content:space-evenly;
   text-align:center;color:var(--tx);
   /* letterpress: light catches the lower edge, shade sits on the upper edge */
   text-shadow:0 .16cqw .03cqw rgba(255,255,255,.9),0 -.1cqw .08cqw rgba(60,10,20,.3)}
@@ -73,10 +78,11 @@ a{color:inherit;text-decoration:none}
 #venueLink:active{transform:scale(.95)}
 
 /* ---- the envelope: the opening film, framed exactly like the invitation picture ---- */
-.envelope{position:absolute;inset:0;z-index:8;background:#efe9df;transition:opacity .75s ease}
+.envelope{position:absolute;inset:0;z-index:8;background:#efe9df;transition:opacity .6s ease .5s}
 .envelope.fade{opacity:0}
 .envelope.gone{display:none}
-.envelope video{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 9 / 16));aspect-ratio:9/16;object-fit:cover;translate:-50% -50%;display:block;pointer-events:none}
+.envelope video{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 9 / 16));aspect-ratio:9/16;object-fit:cover;translate:-50% -50%;display:block;pointer-events:none;
+  transition:transform .9s cubic-bezier(.4,0,.2,1)}
 
 .fx{position:absolute;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
 .hit{position:absolute;inset:0;z-index:13;cursor:pointer;touch-action:none;outline:none;-webkit-user-select:none;user-select:none}
@@ -92,12 +98,12 @@ a{color:inherit;text-decoration:none}
 body:not(.view-pass) .below{display:none}
 body.view-pass .hero{display:none}
 @keyframes rise{from{opacity:0}}
-.pg{position:relative;width:min(100vw,600px,62svh);height:100%;overflow:hidden;container-type:inline-size}
-.pg > .bg{position:absolute;inset:auto;left:50%;top:50%;width:max(100%,calc(100svh * 9 / 16));height:auto;aspect-ratio:9/16;translate:-50% -50%}
-.pass-section{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 9 / 16));aspect-ratio:9/16;translate:-50% -50%;
+.pg{position:relative;width:min(100vw,600px,50svh);height:100%;overflow:hidden;container-type:inline-size}
+.pg > .bg{position:absolute;inset:auto;left:50%;bottom:0;width:max(100%,calc(100svh * 1080 / 2340));height:auto;aspect-ratio:1080/2340;translate:-50% 0}
+.pass-section{position:absolute;left:50%;bottom:0;width:max(100%,calc(100svh * 1080 / 2340));aspect-ratio:1080/2340;translate:-50% 0;
   container-type:inline-size;color:var(--tx);text-align:center;
   text-shadow:0 .16cqw .03cqw rgba(255,255,255,.9),0 -.1cqw .08cqw rgba(60,10,20,.3)}
-.pass{position:absolute;left:21%;right:21%;top:17.5%;height:52%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;
+.pass{position:absolute;left:18.5%;right:19.5%;top:32%;height:34%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;
   color:inherit;text-shadow:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pass-title{font-size:5.77cqw;font-weight:700}
 .pass-label{font-size:3.14cqw;color:var(--tx-soft);margin-top:-1cqw}
@@ -120,9 +126,9 @@ body.view-pass .hero{display:none}
   border:2px double #7a1f2e;color:#7a1f2e;border-radius:50%;width:26cqw;height:26cqw;display:grid;place-items:center;font-size:4cqw;font-weight:700;
   background:rgba(247,241,232,.85);transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .3s;pointer-events:none}
 .pass[data-state=used] .stamp{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
-.pass-hint{position:absolute;left:21%;right:21%;top:69.5%;font-size:2.2cqw;line-height:1.8;color:var(--tx-soft)}
+.pass-hint{position:absolute;left:18.5%;right:19.5%;top:66.5%;font-size:2.2cqw;line-height:1.8;color:var(--tx-soft)}
 .demo-note{position:absolute;left:10%;right:10%;bottom:2.5%;font-size:2cqw;color:var(--tx-soft);text-shadow:none}
-.pass-links{position:absolute;left:0;right:0;bottom:max(9svh,calc(env(safe-area-inset-bottom) + 40px));display:flex;flex-direction:column;align-items:center;gap:2.4cqw;z-index:2}
+.pass-links{position:absolute;left:18.5%;right:19.5%;top:71%;display:flex;flex-direction:column;align-items:center;gap:2.4cqw;z-index:2}
 .textlink{display:inline-flex;align-items:center;gap:3cqw;font-size:4.8cqw;font-weight:700;color:var(--tx);
   text-shadow:0 .2cqw .04cqw rgba(255,255,255,.9),0 -.12cqw .1cqw rgba(60,10,20,.3)}
 .textlink::before,.textlink::after{content:"";width:9cqw;height:1px;background:linear-gradient(90deg,transparent,rgba(109,31,45,.55))}

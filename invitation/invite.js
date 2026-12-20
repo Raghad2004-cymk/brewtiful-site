@@ -85,9 +85,13 @@
   function land() { // the film reached the invitation: hand over to the live page
     if (landed) return;
     landed = true;
+    // the film ends on the same picture as the page; glide it into the page's framing, then let the page take over
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    const Wv = Math.max(sw, sh * 9 / 16), Hv = Wv * 16 / 9, s = Math.max(sw, sh * 1080 / 2340) / Wv;
+    film.style.transform = `translateY(${(sh / 2 - (s * Hv) / 2).toFixed(1)}px) scale(${s.toFixed(4)})`;
     stage.classList.add("reveal");
     envelope.classList.add("fade");
-    setTimeout(() => { envelope.classList.add("gone"); finish(); }, 750);
+    setTimeout(() => { envelope.classList.add("gone"); finish(); }, 1150);
   }
   function autoOpen() {
     if (cracked) return;
@@ -127,7 +131,7 @@
     if (document.body.classList.contains("view-pass")) { showPass(false); if (history.state && history.state.pass) history.back(); }
     setTimeout(() => {
       opened = false; cracked = false; landed = false;
-      film.pause(); film.load();
+      film.pause(); film.style.transform = ""; film.load();
       stage.classList.remove("opened", "cracked", "reveal");
       envelope.classList.remove("gone", "fade");
       document.body.classList.remove("is-open");
