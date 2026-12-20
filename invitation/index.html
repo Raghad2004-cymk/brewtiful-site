@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe4d4">
+<meta name="robots" content="noindex">
+<title>دعوة زفاف محمد ونور</title>
+<link rel="preload" href="assets/door-left.webp" as="image">
+<link rel="preload" href="assets/door-right.webp" as="image">
+<link rel="preload" href="assets/seal.webp" as="image">
+<link rel="stylesheet" href="invite.css">
+</head>
+<body>
+
+<main>
+  <!-- ========== البطاقة ========== -->
+  <section class="hero">
+    <div class="card" id="card">
+      <div class="paper" id="paper">
+        <p class="t opening r1" data-k="opening"></p>
+
+        <div class="row hosts r2">
+          <div class="col"><span class="small" data-k="hosts.0.title"></span><b data-k="hosts.0.name"></b></div>
+          <span class="and">وَ</span>
+          <div class="col"><span class="small" data-k="hosts.1.title"></span><b data-k="hosts.1.name"></b></div>
+        </div>
+
+        <p class="t invite r3" data-k="inviteLine"></p>
+
+        <div class="row couple r4">
+          <div class="col"><b class="big shimmer" data-k="groom.name"></b><span class="sub" data-k="groom.sub"></span></div>
+          <span class="and">وَ</span>
+          <div class="col"><b class="big shimmer" data-k="bride.name"></b><span class="sub" data-k="bride.sub"></span></div>
+        </div>
+
+        <p class="t blessing r5" data-k="blessing"></p>
+
+        <div class="row details r6">
+          <div class="col">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path class="dots" d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/></svg>
+            <b data-k="day"></b><span data-k="dateText"></span>
+          </div>
+          <a class="col" id="venueLink" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg>
+            <b data-k="venueTitle"></b><span data-k="venue"></span>
+          </a>
+          <div class="col">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            <b data-k="timeTitle"></b><span data-k="timeText"></span>
+          </div>
+        </div>
+
+        <p class="t closing r7" data-k="closing"></p>
+      </div>
+
+      <canvas class="fx" id="fx"></canvas>
+
+      <div class="doors" id="doors">
+        <div class="door left"><div class="face front"></div><div class="face back"></div></div>
+        <div class="door right"><div class="face front"></div><div class="face back"></div></div>
+      </div>
+
+      <button class="seal" id="seal" aria-label="افتح الدعوة">
+        <span class="half a"></span><span class="half b"></span>
+      </button>
+      <div class="to-guest" id="toGuest" hidden></div>
+      <div class="hint" id="hint">اضغط على الختم لفتح الدعوة</div>
+    </div>
+
+    <a class="scroll-cue" href="#pass-section" id="scrollCue">
+      <span>بطاقتك الشخصية</span>
+      <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </a>
+  </section>
+
+  <!-- ========== تحت البطاقة ========== -->
+  <section class="below">
+    <div class="countdown" id="countdown" aria-live="polite">
+      <div><b id="cdD">–</b><span>يوم</span></div>
+      <div><b id="cdH">–</b><span>ساعة</span></div>
+      <div><b id="cdM">–</b><span>دقيقة</span></div>
+      <div><b id="cdS">–</b><span>ثانية</span></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="addCal">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>
+        أضف للتقويم
+      </button>
+      <a class="btn" id="mapBtn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg>
+        موقع الحفل
+      </a>
+    </div>
+
+    <!-- ===== البطاقة الشخصية ===== -->
+    <div class="pass-section" id="pass-section">
+      <h2>البطاقة الشخصية</h2>
+      <p class="pass-note">لشخص واحد فقط · تُستخدم مرة واحدة عند الدخول</p>
+
+      <button class="pass" id="pass" data-state="loading" aria-label="البطاقة الشخصية — للاستخدام من قبل فريق الاستقبال">
+        <span class="pass-top">
+          <img src="assets/seal.webp" alt="" class="pass-seal">
+          <span class="pass-label">بطاقة دخول شخصية</span>
+        </span>
+        <span class="pass-name" id="passName">…</span>
+        <span class="qr" id="qr"></span>
+        <span class="pass-code" id="passCode"></span>
+        <span class="pill" id="pill">جارِ التحقق…</span>
+        <span class="pass-msg" id="passMsg"></span>
+      </button>
+
+      <p class="pass-hint" id="passHint">عند الوصول اعرض هذه البطاقة على فريق الاستقبال.<br>البطاقة مرتبطة بجوالك ولا تصلح لشخص آخر.</p>
+      <p class="demo-note" id="demoNote" hidden>
+        وضع تجريبي: البيانات محفوظة في هذا المتصفح فقط. الرقم السري للأمن: <b>1234</b>
+        · <button id="demoReset" class="linklike">إعادة ضبط</button>
+      </p>
+    </div>
+
+    <button class="linklike replay" id="replay">↺ أعد فتح الدعوة</button>
+  </section>
+</main>
+
+<!-- ===== نافذة الأمن ===== -->
+<dialog id="staff">
+  <form method="dialog" class="sheet" id="staffForm">
+    <div class="sheet-body" id="staffAsk">
+      <h3>تسجيل دخول الضيف</h3>
+      <p>للاستخدام من قبل فريق الاستقبال فقط</p>
+      <p class="who" id="staffWho"></p>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="الرقم السري" maxlength="12">
+      <p class="err" id="pinErr"></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn solid" id="confirmEntry">تأكيد الدخول</button>
+        <button value="cancel" class="btn ghost">إلغاء</button>
+      </div>
+    </div>
+    <div class="sheet-body result" id="staffResult" hidden>
+      <div class="big-mark" id="bigMark"></div>
+      <h3 id="resTitle"></h3>
+      <p class="who" id="resName"></p>
+      <p id="resTime"></p>
+      <button value="done" class="btn solid">تم</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="invite.js"></script>
+</body>
+</html>

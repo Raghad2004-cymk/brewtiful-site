@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1517">
+<meta name="robots" content="noindex">
+<title>بوابة الدخول — فريق الاستقبال</title>
+<style>
+@font-face{font-family:Ruqaa;font-weight:400;src:url(fonts/ArefRuqaa-Regular.ttf)}
+@font-face{font-family:Ruqaa;font-weight:700;src:url(fonts/ArefRuqaa-Bold.ttf)}
+@font-face{font-family:Cairo;font-weight:700;src:url(fonts/Cairo-700.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:Cairo,system-ui,sans-serif;background:#2a1517;color:#f6ece0;min-height:100svh;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;min-height:100svh}
+h1{font-family:Ruqaa,serif;font-size:30px;text-align:center}
+.sub{text-align:center;color:#cdb9a6;font-size:14px}
+.box{background:#3a2124;border:1px solid #5a3438;border-radius:20px;padding:18px}
+input{width:100%;height:56px;border-radius:14px;border:1px solid #6b4247;background:#24120f;text-align:center;font-size:22px;letter-spacing:.15em;direction:ltr}
+input::placeholder{letter-spacing:0;color:#8e7266;font-size:17px}
+.btn{width:100%;min-height:56px;border-radius:14px;border:0;background:#e6cf9d;color:#2a1517;font-size:18px;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;border:1px solid #6b4247;color:#f6ece0}
+.btn:active{transform:scale(.98)}
+.err{color:#ff9b9b;text-align:center;min-height:1.3em;font-size:15px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{background:#3a2124;border:1px solid #5a3438;border-radius:16px;text-align:center;padding:12px}
+.stats b{display:block;font-size:34px;line-height:1.1}
+.stats span{font-size:13px;color:#cdb9a6}
+.cam{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:1}
+.cam video{width:100%;height:100%;object-fit:cover}
+.cam::after{content:"";position:absolute;inset:18%;border:3px solid rgba(230,207,157,.9);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.row{display:flex;gap:10px}
+.row input{flex:1}
+.row .btn{width:auto;padding:0 20px}
+.result{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px}
+.result.ok{background:#1f7a3c}.result.no{background:#a01f24}.result.warn{background:#8a6a12}
+.mark{font-size:120px;line-height:1;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.result h2{font-size:34px}
+.result .name{font-family:Ruqaa,serif;font-size:40px}
+.result p{font-size:17px;opacity:.9}
+.result .btn{max-width:320px;background:rgba(255,255,255,.95);margin-top:14px}
+.foot{margin-top:auto;text-align:center}
+.foot button{background:none;border:0;color:#cdb9a6;text-decoration:underline;font-size:14px;cursor:pointer}
+.demo{font-size:13px;text-align:center;color:#e6cf9d;border:1px dashed #6b4247;border-radius:12px;padding:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>بوابة الدخول</h1>
+  <p class="sub">لفريق الاستقبال والأمن فقط</p>
+  <p class="demo" id="demo" hidden>وضع تجريبي — الرقم السري: 1234</p>
+
+  <!-- login -->
+  <section id="login" class="box" hidden>
+    <p class="sub" style="margin-bottom:12px">اكتب الرقم السري الخاص بفريق الأمن</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="الرقم السري">
+    <p class="err" id="loginErr"></p>
+    <button class="btn" id="loginBtn">دخول</button>
+  </section>
+
+  <!-- main -->
+  <section id="main" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="stats">
+      <div><b id="sIn">–</b><span>دخلوا</span></div>
+      <div><b id="sTotal">–</b><span>إجمالي البطاقات</span></div>
+    </div>
+    <div class="cam" id="cam" hidden><video id="video" playsinline muted></video></div>
+    <button class="btn" id="scanBtn">📷 مسح كود البطاقة</button>
+    <div class="box">
+      <p class="sub" style="margin-bottom:10px">أو اكتب الرمز المكتوب تحت الكود</p>
+      <div class="row">
+        <input id="code" placeholder="G001-AB12" autocapitalize="characters" autocomplete="off">
+        <button class="btn" id="codeBtn">تحقق</button>
+      </div>
+      <p class="err" id="codeErr"></p>
+    </div>
+  </section>
+
+  <div class="foot"><button id="logout" hidden>تسجيل خروج من هذا الجهاز</button></div>
+</div>
+
+<div class="result" id="result" hidden>
+  <div class="mark" id="rMark"></div>
+  <h2 id="rTitle"></h2>
+  <div class="name" id="rName"></div>
+  <p id="rNote"></p>
+  <button class="btn" id="rNext">التالي</button>
+</div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="lib/jsQR.js"></script>
+<script>
+(function(){
+  const API = window.InviteAPI, $ = (s) => document.querySelector(s);
+  const KEY = "inv_staff_pin";
+  let pin = localStorage.getItem(KEY) || "";
+  if (API.demo) $("#demo").hidden = false;
+
+  const qs = new URLSearchParams(location.search);
+  let pending = qs.get("id") && qs.get("t") ? { id: qs.get("id"), t: qs.get("t") } : null;
+  if (pending) history.replaceState(null, "", location.pathname);
+
+  function showLogin(){ $("#login").hidden = false; $("#main").hidden = true; $("#logout").hidden = true; setTimeout(()=>$("#pin").focus(),50); }
+  async function showMain(){
+    $("#login").hidden = true; $("#main").hidden = false; $("#logout").hidden = false;
+    stats();
+    if (pending) { const p = pending; pending = null; await check(p.id, p.t); }
+  }
+  async function stats(){
+    const r = await API.stats(pin);
+    if (r.ok) { $("#sIn").textContent = r.entered; $("#sTotal").textContent = r.total; }
+    else if (r.error === "pin") { localStorage.removeItem(KEY); pin = ""; showLogin(); }
+  }
+
+  $("#loginBtn").onclick = async () => {
+    const v = $("#pin").value.trim(); if (!v) return;
+    $("#loginBtn").textContent = "…";
+    const r = await API.stats(v);
+    $("#loginBtn").textContent = "دخول";
+    if (r.ok) { pin = v; localStorage.setItem(KEY, v); $("#pin").value = ""; showMain(); }
+    else $("#loginErr").textContent = r.error === "pin" ? "الرقم السري غير صحيح" : r.error === "locked" ? "محاولات كثيرة — انتظر ١٠ دقائق" : "تعذّر الاتصال";
+  };
+  $("#pin").onkeydown = (e) => { if (e.key === "Enter") $("#loginBtn").click(); };
+  $("#logout").onclick = () => { localStorage.removeItem(KEY); pin = ""; stopCam(); showLogin(); };
+
+  // ---- check-in ----
+  let busy = false;
+  async function check(id, t){
+    if (busy) return; busy = true;
+    stopCam();
+    const r = await API.checkin(String(id).toUpperCase(), t, pin);
+    busy = false;
+    const R = $("#result");
+    if (!r.ok) {
+      R.className = "result warn"; $("#rMark").textContent = "!";
+      $("#rTitle").textContent = r.error === "invalid" ? "بطاقة غير صالحة" : r.error === "pin" ? "انتهت الجلسة" : "تعذّر الاتصال";
+      $("#rName").textContent = ""; $("#rNote").textContent = r.error === "invalid" ? "الكود غير موجود في قائمة الضيوف" : "حاول مرة ثانية";
+      if (r.error === "pin") { localStorage.removeItem(KEY); pin = ""; }
+    } else if (r.result === "admitted") {
+      R.className = "result ok"; $("#rMark").textContent = "✓";
+      $("#rTitle").textContent = "مسموح بالدخول"; $("#rName").textContent = r.name;
+      $("#rNote").textContent = "شخص واحد فقط — تم تسجيل البطاقة الآن";
+    } else {
+      R.className = "result no"; $("#rMark").textContent = "✕";
+      $("#rTitle").textContent = "البطاقة مستخدمة مسبقاً"; $("#rName").textContent = r.name;
+      $("#rNote").textContent = "دخلت الساعة " + new Date(r.usedAt).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }) + " — لا يُسمح بالدخول";
+    }
+    R.hidden = false;
+    if (navigator.vibrate) navigator.vibrate(r.ok && r.result === "admitted" ? 80 : [120, 80, 120]);
+    stats();
+  }
+  $("#rNext").onclick = () => { $("#result").hidden = true; if (!pin) showLogin(); };
+
+  $("#codeBtn").onclick = () => {
+    const v = $("#code").value.trim().toUpperCase().replace(/\s/g, "");
+    const m = v.match(/^([A-Z]\d+)-?([A-Z0-9]{4,})$/);
+    if (!m) { $("#codeErr").textContent = "اكتب الرمز مثل G001-AB12"; return; }
+    $("#codeErr").textContent = ""; $("#code").value = "";
+    check(m[1], m[2]);
+  };
+  $("#code").onkeydown = (e) => { if (e.key === "Enter") $("#codeBtn").click(); };
+
+  // ---- camera scanner ----
+  let stream = null, raf = 0;
+  const video = $("#video"), cnv = document.createElement("canvas"), cx = cnv.getContext("2d", { willReadFrequently: true });
+  $("#scanBtn").onclick = async () => {
+    if (stream) { stopCam(); return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    } catch (e) { $("#codeErr").textContent = "ما قدرنا نفتح الكاميرا — اكتب الرمز يدوياً"; return; }
+    video.srcObject = stream; await video.play();
+    $("#cam").hidden = false; $("#scanBtn").textContent = "إيقاف الكاميرا";
+    const tick = () => {
+      if (!stream) return;
+      if (video.readyState >= 2) {
+        const w = video.videoWidth, h = video.videoHeight, s = Math.min(w, h), k = Math.min(1, 640 / s);
+        cnv.width = s * k; cnv.height = s * k;
+        cx.drawImage(video, (w - s) / 2, (h - s) / 2, s, s, 0, 0, cnv.width, cnv.height);
+        const img = cx.getImageData(0, 0, cnv.width, cnv.height);
+        const q = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+        if (q && q.data) {
+          try {
+            const u = new URL(q.data);
+            const id = u.searchParams.get("id"), t = u.searchParams.get("t");
+            if (id && t) { check(id, t); return; }
+          } catch (e) {}
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+  function stopCam(){
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = null; cancelAnimationFrame(raf);
+    $("#cam").hidden = true; $("#scanBtn").textContent = "📷 مسح كود البطاقة";
+  }
+
+  setInterval(() => { if (pin && !document.hidden) stats(); }, 20000);
+  pin ? showMain() : showLogin();
+})();
+</script>
+</body>
+</html>
