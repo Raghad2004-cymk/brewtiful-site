@@ -6,12 +6,13 @@
 <meta name="theme-color" content="#3a1018">
 <meta name="robots" content="noindex">
 <title>دعوة زفاف محمد ونور</title>
-<meta name="claude:search" content="Interactive Arabic wedding invitation: an ivory embossed envelope on burgundy velvet; tap the wax seal, the flap opens and the card slides out (or pull it with a finger) to reveal the gold-foil invitation and a countdown. Below it, a personal single-use entry pass with a QR code that security staff confirm with a PIN.">
+<meta name="claude:search" content="Interactive Arabic wedding invitation: an ivory embossed envelope on burgundy velvet; tap the wax seal, the flap opens and the card slides out (or pull it with a finger) to reveal a full-screen invitation with burgundy Ruqaa calligraphy names. A button on the card opens the personal single-use entry pass with a QR code that security staff confirm with a PIN.">
 
 <link rel="preload" href="assets/env-pocket.webp" as="image">
 <link rel="preload" href="assets/env-flap.webp" as="image">
 <link rel="preload" href="assets/seal.webp" as="image">
 <link rel="preload" href="assets/velvet.jpg" as="image">
+<link rel="preload" href="fonts/ArefRuqaaInk-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="invite.css">
 </head>
 <body>
@@ -25,6 +26,7 @@
 
       <div class="card" id="card">
       <div class="paper" id="paper">
+        <div class="content">
           <p class="t opening r1" data-k="opening"></p>
 
           <div class="row hosts r2">
@@ -36,9 +38,9 @@
           <p class="t invite r3" data-k="inviteLine"></p>
 
           <div class="row couple r4">
-            <div class="col"><b class="big shimmer" data-k="groom.name"></b><span class="sub" data-k="groom.sub"></span></div>
+            <div class="col"><b class="big ink" data-k="groom.name"></b><span class="sub" data-k="groom.sub"></span></div>
             <span class="and">وَ</span>
-            <div class="col"><b class="big shimmer" data-k="bride.name"></b><span class="sub" data-k="bride.sub"></span></div>
+            <div class="col"><b class="big ink" data-k="bride.name"></b><span class="sub" data-k="bride.sub"></span></div>
           </div>
 
           <p class="t blessing r5" data-k="blessing"></p>
@@ -60,6 +62,8 @@
 
           <p class="t closing r7" data-k="closing"></p>
         </div>
+        <button class="to-pass" id="toPass" type="button">البطاقة الشخصية</button>
+      </div>
       </div>
 
       <div class="env env-pocket"></div>
@@ -71,37 +75,15 @@
       <span class="env wax bottom" id="waxB"></span>
 
       <canvas class="fx" id="fx"></canvas>
+      <p class="hint" id="hint">اضغط على الختم لفتح الظرف</p>
       <div class="hit" id="hit" role="button" tabindex="0" aria-label="افتح الظرف"></div>
     </div>
 
-    <p class="hint" id="hint">اضغط على الختم لفتح الظرف</p>
 
-    <a class="scroll-cue" href="#pass-section" id="scrollCue">
-      <span>بطاقتك الشخصية</span>
-      <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-    </a>
   </section>
 
   <!-- ========== تحت البطاقة ========== -->
   <section class="below">
-    <div class="countdown" id="countdown" aria-live="polite">
-      <div><b id="cdD">–</b><span>يوم</span></div>
-      <div><b id="cdH">–</b><span>ساعة</span></div>
-      <div><b id="cdM">–</b><span>دقيقة</span></div>
-      <div><b id="cdS">–</b><span>ثانية</span></div>
-    </div>
-
-    <div class="actions">
-      <button class="btn" id="addCal">
-        <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>
-        أضف للتقويم
-      </button>
-      <a class="btn" id="mapBtn" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg>
-        موقع الحفل
-      </a>
-    </div>
-
     <!-- ===== البطاقة الشخصية ===== -->
     <div class="pass-section" id="pass-section">
       <h2>البطاقة الشخصية</h2>
@@ -126,7 +108,10 @@
       </p>
     </div>
 
-    <button class="linklike replay" id="replay">↺ أعد فتح الدعوة</button>
+    <div class="pass-links">
+      <button class="btn" id="backInvite" type="button">الرجوع للدعوة</button>
+      <button class="linklike replay" id="replay" type="button">↺ أعد فتح الظرف</button>
+    </div>
   </section>
 </main>
 

@@ -10,7 +10,6 @@
     if (v != null) el.textContent = v;
   });
   $("#venueLink").href = C.mapsUrl;
-  $("#mapBtn").href = C.mapsUrl;
 
   // ---------- guest from link ----------
   const qs = new URLSearchParams(location.search);
@@ -68,12 +67,18 @@
     const ey = 6 * a + 64 * p + 160 * ef;
     scene.style.setProperty("--ey", cq(ey));
     scene.style.setProperty("--eo", (1 - easeOut(f)).toFixed(3));
-    // card: rides inside the envelope, is drawn 113cqw out of it (≈45cqw of real rise), then settles at full size
-    const cyOut = 10.6 + ey - 160 * ef - 113 * p;
-    card.style.setProperty("--cy", cq(lerp(cyOut, 0, ef)));
-    card.style.setProperty("--cs", lerp(0.74, 1, ef).toFixed(4));
+    // card: rides inside the envelope, is drawn 113cqw out of it (≈45cqw of real rise), then grows to fill the screen
+    const W = scene.clientWidth, Hs = scene.clientHeight, u = W / 100;
+    const et = Hs / 2 - 58 * u;                                  // envelope top, as in CSS --et
+    const cw0 = 74 * u, ch0 = 104.69 * u;
+    const cy0 = et + (56.025 + 3.3 + ey - 160 * ef - 113 * p) * u; // card centre while in / leaving the envelope
+    const cw = lerp(cw0, W, ef), ch = lerp(ch0, Hs, ef), cy = lerp(cy0, Hs / 2, ef);
+    card.style.setProperty("--cl", ((W - cw) / 2).toFixed(1) + "px");
+    card.style.setProperty("--ct", (cy - ch / 2).toFixed(1) + "px");
+    card.style.setProperty("--cw", cw.toFixed(1) + "px");
+    card.style.setProperty("--ch", ch.toFixed(1) + "px");
     card.style.setProperty("--cr", (-1.6 * Math.sin(p * Math.PI) * (1 - ef)).toFixed(2) + "deg");
-    card.style.setProperty("--csh", (0.35 * Math.max(p, ef)).toFixed(3));
+    card.style.setProperty("--csh", (0.35 * Math.max(p, ef) * (1 - ef)).toFixed(3));
     scene.classList.toggle("out", p >= 1);
   }
 
@@ -174,8 +179,22 @@
   hit.addEventListener("pointercancel", release);
   hit.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); autoOpen(); } });
 
+  // ---- the personal pass lives on its own screen ----
+  function showPass(on, push) {
+    document.body.classList.toggle("view-pass", on);
+    window.scrollTo(0, 0);
+    if (on && push) history.pushState({ pass: 1 }, "", "#pass");
+    if (!on) requestAnimationFrame(draw);
+  }
+  $("#toPass").addEventListener("click", () => showPass(true, true));
+  $("#backInvite").addEventListener("click", () => { if (history.state && history.state.pass) history.back(); else showPass(false); });
+  addEventListener("popstate", () => showPass(!!(history.state && history.state.pass)));
+  if (location.hash === "#pass") history.replaceState(null, "", location.pathname + location.search);
+  addEventListener("resize", () => draw());
+  if (!reduce) scene.classList.add("writing");
+
   $("#replay").addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (document.body.classList.contains("view-pass")) { showPass(false); if (history.state && history.state.pass) history.back(); }
     setTimeout(() => {
       stop();
       opened = false; cracked = false; q = 0; f = 0;
@@ -184,7 +203,7 @@
       paper.style.transform = "";
       hint.textContent = HINT0;
       draw();
-    }, reduce ? 0 : 500);
+    }, 50);
   });
   draw();
 
@@ -281,42 +300,6 @@
     };
     raf = requestAnimationFrame(step);
   }
-
-  // ---------- countdown ----------
-  const start = new Date(C.start).getTime(), end = new Date(C.end).getTime();
-  function cd() {
-    const now = Date.now(), box = $("#countdown");
-    if (now >= start) {
-      box.classList.add("done");
-      box.textContent = now < end ? "الحفل الآن… أهلاً وسهلاً بكم" : "شكراً لمشاركتكم فرحتنا";
-      return;
-    }
-    let s = Math.floor((start - now) / 1000);
-    const d = Math.floor(s / 86400); s %= 86400;
-    const h = Math.floor(s / 3600); s %= 3600;
-    const m = Math.floor(s / 60); s %= 60;
-    $("#cdD").textContent = nf.format(d); $("#cdH").textContent = nf.format(h);
-    $("#cdM").textContent = nf.format(m); $("#cdS").textContent = nf.format(s);
-    setTimeout(cd, 1000 - (now % 1000));
-  }
-  cd();
-
-  // ---------- calendar ----------
-  $("#addCal").addEventListener("click", () => {
-    const f = (t) => new Date(t).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-    const ics = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//invite//AR", "BEGIN:VEVENT",
-      "UID:" + start + "-wedding@invite", "DTSTAMP:" + f(Date.now()),
-      "DTSTART:" + f(start), "DTEND:" + f(end),
-      "SUMMARY:" + C.calendarTitle, "LOCATION:" + C.venueTitle + " " + C.venue, "URL:" + C.mapsUrl,
-      "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:" + C.calendarTitle, "END:VALARM",
-      "END:VEVENT", "END:VCALENDAR"
-    ].join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-    a.download = "wedding.ics";
-    document.body.appendChild(a); a.click(); a.remove();
-  });
 
   // ---------- personal pass ----------
   const pass = $("#pass"), pill = $("#pill"), msg = $("#passMsg");
