@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3a1018">
+<meta name="theme-color" content="#4a0f1c">
 <meta name="robots" content="noindex">
 <title>دعوة زفاف محمد ونور</title>
-<meta name="claude:search" content="Interactive Arabic wedding invitation: an ivory embossed envelope on burgundy velvet; tap the wax seal (it stays whole and lifts with the flap), the flap opens and the card slides out (or pull it with a finger) to reveal a full-screen invitation with burgundy Ruqaa calligraphy names. A button on the card opens the personal single-use entry pass with a QR code that security staff confirm with a PIN.">
+<meta name="claude:search" content="Interactive Arabic wedding invitation: a full-screen burgundy embossed envelope sealed with an ivory MN wax seal; tap the seal and the flaps fold open onto a white marble arch with burgundy drapes, where white-and-gold gates swing open over a swan lake while the invitation text appears in the sky. A button opens the personal single-use entry pass with a QR code that security staff confirm with a PIN.">
 
-<link rel="preload" href="assets/env-pocket.webp" as="image">
-<link rel="preload" href="assets/env-flap.webp" as="image">
-<link rel="preload" href="assets/seal.webp" as="image">
-<link rel="preload" href="assets/velvet.jpg" as="image">
-<link rel="preload" href="fonts/ArefRuqaaInk-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/paper.jpg" as="image">
+<link rel="preload" href="assets/seal-ivory.webp" as="image">
+<link rel="preload" href="assets/scene.webp" as="image">
+<link rel="preload" href="assets/gate-l.webp" as="image">
+<link rel="preload" href="assets/gate-r.webp" as="image">
 <link rel="stylesheet" href="invite.css">
 </head>
 <body>
@@ -20,65 +20,54 @@
 <main>
   <!-- ========== البطاقة ========== -->
   <section class="hero">
-    <div class="scene" id="scene">
-      <div class="env env-shadow"></div>
-      <div class="env env-back"></div>
-
-      <div class="card" id="card">
-      <div class="paper" id="paper">
-        <div class="content">
-          <img class="crest" src="assets/seal.webp" alt="">
-          <p class="t opening r1" data-k="opening"></p>
-
-          <div class="row hosts r2">
+    <div class="stage" id="stage">
+      <!-- the world: painted arch scene, gates and the invitation text, all in one 9:16 picture that covers the screen -->
+      <div class="world" id="world">
+        <img class="bg" src="assets/scene.webp" alt="">
+        <div class="gate left" id="gateL"></div>
+        <div class="gate right" id="gateR"></div>
+        <div class="sky" id="sky">
+          <p class="t basmala" data-k="basmala"></p>
+          <p class="t opening" data-k="opening"></p>
+          <div class="row hosts">
             <div class="col"><span class="small" data-k="hosts.0.title"></span><b data-k="hosts.0.name"></b></div>
             <span class="and">وَ</span>
             <div class="col"><span class="small" data-k="hosts.1.title"></span><b data-k="hosts.1.name"></b></div>
           </div>
-
-          <p class="t invite r3" data-k="inviteLine"></p>
-          <span class="orn" aria-hidden="true"></span>
-
-          <div class="row couple r4">
+          <p class="t invite" data-k="inviteLine"></p>
+          <div class="row couple">
             <div class="col"><b class="big ink" data-name="groom"></b><span class="sub" data-k="groom.sub"></span></div>
             <span class="and">وَ</span>
             <div class="col"><b class="big ink" data-name="bride"></b><span class="sub" data-k="bride.sub"></span></div>
           </div>
+          <p class="t blessing" data-k="blessing"></p>
+        </div>
+      </div>
 
-          <p class="t blessing r5" data-k="blessing"></p>
-          <span class="orn" aria-hidden="true"></span>
-
-          <div class="row details r6">
-            <div class="col">
-              <b data-k="day"></b><span data-k="dateText"></span>
-            </div>
-            <a class="col" id="venueLink" target="_blank" rel="noopener">
-              <b data-k="venueTitle"></b><span data-k="venue"></span>
-            </a>
-            <div class="col">
-              <b data-k="timeTitle"></b><span data-k="timeText"></span>
-            </div>
-          </div>
-
-          <p class="t closing r7" data-k="closing"></p>
+      <!-- details on a sheet of ivory glass at the foot of the scene -->
+      <div class="panel" id="panel">
+        <p class="t closing" data-k="closing"></p>
+        <div class="row details">
+          <div class="col"><b data-k="day"></b><span data-k="dateText"></span></div>
+          <a class="col" id="venueLink" target="_blank" rel="noopener"><b data-k="venueTitle"></b><span data-k="venue"></span></a>
+          <div class="col"><b data-k="timeTitle"></b><span data-k="timeText"></span></div>
         </div>
         <button class="to-pass" id="toPass" type="button">البطاقة الشخصية</button>
       </div>
-      </div>
 
-      <div class="env env-pocket"></div>
-      <div class="env flap" id="flap">
-        <div class="face flap-out"></div>
-        <div class="face flap-in"></div>
-        <span class="wax" id="wax"></span>
+      <!-- the envelope: four embossed burgundy flaps, the seal sits on the tip of the top flap -->
+      <div class="envelope" id="envelope">
+        <div class="flap side l" id="flapL"><i></i></div>
+        <div class="flap side r" id="flapR"><i></i></div>
+        <div class="flap bottom" id="flapB"><i></i></div>
+        <div class="flap top" id="flapT"><i></i></div>
+        <div class="arm" id="arm"><span class="seal" id="seal"></span></div>
       </div>
 
       <canvas class="fx" id="fx"></canvas>
-      <p class="hint" id="hint">اضغط على الختم لفتح الظرف</p>
-      <div class="hit" id="hit" role="button" tabindex="0" aria-label="افتح الظرف"></div>
+      <p class="hint" id="hint">اضغط على الختم لفتح الدعوة</p>
+      <div class="hit" id="hit" role="button" tabindex="0" aria-label="افتح الدعوة"></div>
     </div>
-
-
   </section>
 
   <!-- ========== تحت البطاقة ========== -->
@@ -90,7 +79,7 @@
 
       <button class="pass" id="pass" data-state="loading" aria-label="البطاقة الشخصية — للاستخدام من قبل فريق الاستقبال">
         <span class="pass-top">
-          <img src="assets/seal.webp" alt="" class="pass-seal">
+          <img src="assets/seal-ivory.webp" alt="" class="pass-seal">
           <span class="pass-label">بطاقة دخول شخصية</span>
         </span>
         <span class="pass-name" id="passName">…</span>
