@@ -34,7 +34,7 @@
   // ================= envelope → invitation =================
   // The opening is filmed: a real embossed envelope whose seal lifts with the top flap, then the sides and bottom unfold.
   // Its last frame is the invitation itself, so the page simply fades from the film to the live arch and writes the words.
-  const stage = $("#stage"), world = $("#world"), hit = $("#hit"), hint = $("#hint"), envelope = $("#envelope");
+  const stage = $("#stage"), world = $("#world"), hit = $("#hit"), envelope = $("#envelope");
   const film = $("#film");
   let opened = false, cracked = false;
 
