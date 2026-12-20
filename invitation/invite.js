@@ -22,6 +22,9 @@
     } else el.textContent = name || "";
   });
 
+  const pl = document.querySelector(".pass-label");
+  if (pl) pl.textContent = "حفل زفاف " + bare(C.groom && C.groom.name) + " و " + bare(C.bride && C.bride.name);
+
   // ---------- guest from link ----------
   const qs = new URLSearchParams(location.search);
   let gid = (qs.get("id") || "").toUpperCase();
@@ -31,7 +34,7 @@
   // ================= envelope → gates =================
   // V holds every moving part (0→1): t top flap, b bottom flap, s side flaps, z camera settle, g gates.
   const stage = $("#stage"), world = $("#world"), hit = $("#hit"), hint = $("#hint"), envelope = $("#envelope");
-  const els = { t: [$("#flapT"), $("#arm")], b: [$("#flapB")], s: [$("#flapL"), $("#flapR")] };
+  const flap = $("#flapT");
   const V = { t: 0, b: 0, s: 0, z: 0, g: 0 };
   let opened = false, cracked = false, seq = null;
 
@@ -69,10 +72,9 @@
   }
 
   function draw() {
-    for (const k of ["t", "b", "s"]) for (const el of els[k]) {
-      el.style.setProperty("--a", V[k].toFixed(4));
-      el.style.setProperty("--sh", (0.45 * Math.sin(clamp(V[k], 0, 0.53) * Math.PI)).toFixed(3));
-    }
+    flap.style.setProperty("--a", V.t.toFixed(4));
+    flap.style.setProperty("--sh", (0.4 * Math.sin(clamp(V.t, 0, 0.5) * Math.PI)).toFixed(3));
+    envelope.style.setProperty("--d", easeIn(V.b).toFixed(4));
     world.style.setProperty("--ws", (lerp(1.12, 1.0, easeInOut(V.z)) + 0.035 * easeInOut(V.g)).toFixed(4));
     world.style.setProperty("--g", easeInOut(V.g).toFixed(4));
   }
@@ -105,8 +107,8 @@
   // a hand lifts the top flap by its tip (the seal comes with it), then the others fall open
   const restSteps = () => [
     { to: { t: 1 }, d: 950 * (1 - V.t) + 120, e: V.t < 0.1 ? easeInOut : easeOut, at: () => sound("rustle", 1.1) },
-    { to: { b: 1, s: 0.3, z: 0.4 }, d: 620, e: easeIn },
-    { to: { s: 1, z: 1 }, d: 760, e: easeOut, at: () => { envelope.classList.add("falling"); } },
+    { to: {}, d: 260 },
+    { to: { b: 1, z: 1 }, d: 1100, e: linear },
     { to: {}, d: 10, at: () => { envelope.classList.add("gone"); stage.classList.add("reveal"); } },
     { to: { g: 1 }, d: 2600, e: linear, at: () => sound("rustle", 1.6) }
   ];

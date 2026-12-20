@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#d8cabb">
 <meta name="robots" content="noindex">
 <title>دعوة زفاف محمد ونور</title>
-<meta name="claude:search" content="Interactive Arabic wedding invitation in a beige-and-burgundy ballroom theme: a full-screen beige cotton envelope with embossed branches, sealed with a burgundy MN wax seal; tap the seal and the flaps fold open onto a glowing arch whose two toile-painted doors swing open to reveal the invitation pressed in burgundy into ivory cotton. A button opens the personal single-use entry pass with a QR code that security staff confirm with a PIN.">
+<meta name="claude:search" content="Interactive Arabic wedding invitation in a beige-and-burgundy ballroom theme: a full-screen photographed ivory envelope lined with burgundy toile and sealed with a burgundy MN wax seal; tap the seal and the flap lifts, the envelope drops away onto a glowing arch whose two toile-painted doors swing open to reveal the invitation pressed in burgundy into ivory cotton. A button opens the personal single-use entry pass with a QR code that security staff confirm with a PIN.">
 
 <link rel="preload" href="assets/paper.jpg" as="image">
-<link rel="preload" href="assets/seal.webp" as="image">
 <link rel="preload" href="assets/scene.webp" as="image">
+<link rel="preload" href="assets/env-flap.webp" as="image">
+<link rel="preload" href="assets/env-open.webp" as="image">
 <link rel="preload" href="assets/door-l.webp" as="image">
 <link rel="preload" href="assets/door-r.webp" as="image">
 <link rel="stylesheet" href="invite.css">
@@ -57,15 +58,16 @@
         <button class="to-pass" id="toPass" type="button">البطاقة الشخصية</button>
       </div>
 
-      <!-- the envelope: four embossed burgundy flaps, the seal sits on the tip of the top flap -->
+      <!-- the envelope: a photographed ivory envelope lined with burgundy toile; the top flap (with its MN wax seal) lifts on its hinge -->
       <div class="envelope" id="envelope">
-        <div class="flap side l" id="flapL"><i></i></div>
-        <div class="flap side r" id="flapR"><i></i></div>
-        <div class="flap bottom" id="flapB"><i></i></div>
-        <div class="flap top" id="flapT"><i></i></div>
-        <div class="arm" id="arm"><span class="seal" id="seal"></span></div>
+        <div class="env-box">
+          <img class="env-open" src="assets/env-open.webp" alt="">
+          <div class="env-flap" id="flapT">
+            <span class="front"></span>
+            <span class="back"></span>
+          </div>
+        </div>
       </div>
-
       <canvas class="fx" id="fx"></canvas>
       <p class="hint" id="hint">اضغط على الختم لفتح الدعوة</p>
       <div class="hit" id="hit" role="button" tabindex="0" aria-label="افتح الدعوة"></div>
@@ -76,19 +78,18 @@
   <section class="below">
     <!-- ===== البطاقة الشخصية ===== -->
     <div class="pass-section" id="pass-section">
-      <h2>البطاقة الشخصية</h2>
-      <p class="pass-note">لشخص واحد فقط · تُستخدم مرة واحدة عند الدخول</p>
-
       <button class="pass" id="pass" data-state="loading" aria-label="البطاقة الشخصية — للاستخدام من قبل فريق الاستقبال">
         <span class="pass-top">
           <img src="assets/seal.webp" alt="" class="pass-seal">
-          <span class="pass-label">بطاقة دخول شخصية</span>
+          <span class="pass-title">البطاقة الشخصية</span>
+          <span class="pass-label">حفل زفاف محمد و نور</span>
         </span>
         <span class="pass-name" id="passName">…</span>
         <span class="qr" id="qr"></span>
         <span class="pass-code" id="passCode"></span>
         <span class="pill" id="pill">جارِ التحقق…</span>
         <span class="pass-msg" id="passMsg"></span>
+        <span class="pass-note">لشخص واحد فقط · تُستخدم مرة واحدة عند الدخول</span>
       </button>
 
       <p class="pass-hint" id="passHint">عند الوصول اعرض هذه البطاقة على فريق الاستقبال.<br>البطاقة مرتبطة بجوالك ولا تصلح لشخص آخر.</p>
