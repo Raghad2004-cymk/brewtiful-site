@@ -18,9 +18,19 @@
   let tok = qs.get("t") || "";
   if (!gid && API.demo) { gid = "G001"; tok = "demo1234abcd"; }
 
-  // ---------- open sequence ----------
-  const card = $("#card");
-  let opened = false;
+  // ================= envelope: opened by hand =================
+  // One value q drives the whole thing: 0→1 lifts the flap (0°→180°), 1→2 pulls the card out.
+  // After that f 0→1 brings the card forward to full size while the envelope sinks away.
+  const scene = $("#scene"), card = $("#card"), flap = $("#flap"), hit = $("#hit"), hint = $("#hint");
+  const HINT0 = hint.textContent;
+  let q = 0, f = 0, opened = false, cracked = false, seq = null;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  const easeInOut = (x) => 0.5 - Math.cos(Math.PI * x) / 2;
+  const linear = (x) => x;
+  const cq = (v) => v.toFixed(3) + "cqw";
 
   let audio = null;
   function sound(kind, len) {
@@ -30,173 +40,153 @@
       const buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = buf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (kind === "crack" ? Math.pow(1 - i / d.length, 3) : 1);
       const src = ac.createBufferSource(); src.buffer = buf;
-      const f = ac.createBiquadFilter(); f.type = "bandpass";
-      f.frequency.value = kind === "crack" ? 2600 : 1400; f.Q.value = kind === "crack" ? 1.2 : 0.6;
+      const fl = ac.createBiquadFilter(); fl.type = "bandpass";
+      fl.frequency.value = kind === "crack" ? 2600 : 1400; fl.Q.value = kind === "crack" ? 1.2 : 0.6;
       const g = ac.createGain();
       if (kind === "crack") { g.gain.setValueAtTime(0.5, t0); }
-      else { // paper rustle: a few soft swells
+      else { // paper slide: a few soft swells
         g.gain.setValueAtTime(0, t0);
         [0.05, 0.3, 0.6, 0.9].filter((t) => t < dur - 0.3).forEach((t, i) => {
-          g.gain.linearRampToValueAtTime(0.11 - i * 0.02, t0 + t + 0.08);
+          g.gain.linearRampToValueAtTime(0.1 - i * 0.02, t0 + t + 0.08);
           g.gain.linearRampToValueAtTime(0.015, t0 + t + 0.3);
         });
         g.gain.linearRampToValueAtTime(0, t0 + dur);
       }
-      src.connect(f).connect(g).connect(ac.destination); src.start();
+      src.connect(fl).connect(g).connect(ac.destination); src.start();
     } catch (e) {}
   }
 
-  // ================= doors: opened by hand =================
-  // Each flap has an angle th (0 = closed, 180 = laid open). A finger can drag it,
-  // or a tap plays a "hand" that lifts the edge, hesitates, pulls, and lets it fall.
-  const doorsEl = $("#doors");
-  const mk = (side, sign) => ({ el: doorsEl.querySelector(".door." + side), s2: doorsEl.querySelector("." + side + " .s2"),
-    sign, th: 0, vel: 0, flex: 0, mode: "idle", t0: 0, rustled: false });
-  const D = [mk("right", 1), mk("left", -1)]; // right flap first, like a person would
-  let cracked = false, running = 0, lastT = 0;
-
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
-  const easeInOut = (x) => 0.5 - Math.cos(Math.PI * x) / 2;
-
-  function apply(d) {
-    d.el.style.transform = `rotateY(${d.sign * d.th}deg)`;
-    d.s2.style.transform = `rotateY(${d.sign * d.flex}deg)`;
-    const k = d.th / 180;
-    d.el.style.setProperty("--f", (Math.sin(Math.min(d.th, 90) * Math.PI / 180) * 0.6).toFixed(3));
-    d.el.style.setProperty("--b", (0.9 - k * 0.8).toFixed(3));
-  }
-  function applyCast() {
-    const lo = Math.min(D[0].th, D[1].th), hi = Math.max(D[0].th, D[1].th);
-    card.style.setProperty("--c0", clamp(Math.sin(hi * Math.PI / 90) * 1.2, 0, 1).toFixed(3));
-    card.style.setProperty("--c1", (Math.sin(clamp(hi, 0, 180) * Math.PI / 180) * 0.9).toFixed(3));
+  function draw() {
+    const a = clamp(q, 0, 1), p = clamp(q - 1, 0, 1), ef = easeInOut(f);
+    // flap
+    const fa = a * 180;
+    flap.style.setProperty("--fa", fa.toFixed(2) + "deg");
+    flap.classList.toggle("inside", fa > 90);
+    flap.style.setProperty("--fsi", (0.35 * Math.max(0, Math.cos(fa * Math.PI / 180) + 1) * (fa > 90 ? 1 : 0)).toFixed(3));
+    flap.style.setProperty("--fsh", (0.4 * (1 - Math.sin(fa * Math.PI / 180))).toFixed(3));
+    // envelope sinks a little as the flap opens, a lot as the card is pulled, then falls away
+    const ey = 6 * a + 64 * p + 160 * ef;
+    scene.style.setProperty("--ey", cq(ey));
+    scene.style.setProperty("--eo", (1 - easeOut(f)).toFixed(3));
+    // card: rides inside the envelope, is drawn 113cqw out of it (≈45cqw of real rise), then settles at full size
+    const cyOut = 10.6 + ey - 160 * ef - 113 * p;
+    card.style.setProperty("--cy", cq(lerp(cyOut, 0, ef)));
+    card.style.setProperty("--cs", lerp(0.74, 1, ef).toFixed(4));
+    card.style.setProperty("--cr", (-1.6 * Math.sin(p * Math.PI) * (1 - ef)).toFixed(2) + "deg");
+    card.style.setProperty("--csh", (0.35 * Math.max(p, ef)).toFixed(3));
+    scene.classList.toggle("out", p >= 1);
   }
 
-  // scripted hand path (ms → degrees)
-  function handPath(t) {
-    if (t < 380) return 15 * easeOut(t / 380);                      // fingernail lifts the edge
-    if (t < 540) return 15 + 2 * ((t - 380) / 160);                 // tiny hesitation
-    if (t < 1380) return 17 + 135 * easeInOut((t - 540) / 840);     // pull it across
-    return null;                                                     // let go
+  // ---- a little timeline runner: steps of {q|f, to, d(ms), e, at} played in order ----
+  function play(steps, done) {
+    stop();
+    const run = { i: 0, t0: 0, from: 0, raf: 0 };
+    seq = run;
+    const next = () => {
+      if (seq !== run) return;
+      const s = steps[run.i];
+      if (!s) { seq = null; if (done) done(); return; }
+      run.from = s.k === "f" ? f : q; run.t0 = performance.now();
+      if (s.at) s.at();
+      run.raf = requestAnimationFrame(tick);
+    };
+    const tick = (now) => {
+      if (seq !== run) return;
+      const s = steps[run.i], t = s.d ? clamp((now - run.t0) / s.d, 0, 1) : 1;
+      const v = lerp(run.from, s.to, (s.e || easeInOut)(t));
+      if (s.k === "f") f = v; else q = v;
+      draw();
+      if (t < 1) run.raf = requestAnimationFrame(tick); else { run.i++; next(); }
+    };
+    next();
   }
+  function stop() { if (seq) { cancelAnimationFrame(seq.raf); seq = null; } }
 
-  function step(now) {
-    const dt = Math.min(0.033, (now - (lastT || now)) / 1000 || 0.016);
-    lastT = now;
-    let active = false;
-    for (const d of D) {
-      const prev = d.th;
-      if (d.mode === "hand") {
-        const t = now - d.t0;
-        if (t >= 0) {
-          if (!d.rustled) { d.rustled = true; sound("rustle", 1.3); }
-          const v = handPath(t);
-          if (v == null) d.mode = "free"; else d.th = v;
-        }
-        active = true;
-      } else if (d.mode === "drag") {
-        d.th += (d.target - d.th) * 0.45;
-        active = true;
-      } else if (d.mode === "free") {
-        // gravity: past upright it falls open, before upright it falls back closed
-        const acc = -Math.cos(d.th * Math.PI / 180) * 1500 - d.vel * 1.4;
-        d.vel += acc * dt;
-        d.th += d.vel * dt;
-        if (d.th >= 180) { d.th = 180; d.vel = Math.abs(d.vel) > 60 ? -d.vel * 0.22 : 0; if (!d.vel) { d.mode = "rest"; if (navigator.vibrate) navigator.vibrate(8); } }
-        if (d.th <= 0) { d.th = 0; d.vel = Math.abs(d.vel) > 60 ? -d.vel * 0.18 : 0; if (!d.vel) d.mode = "idle"; }
-        active = true;
-      }
-      if (d.mode !== "free") d.vel = (d.th - prev) / dt;
-      // paper flex: the pulled edge leads a little while a hand moves it, lags when it falls freely
-      const lead = d.mode === "hand" || d.mode === "drag" ? 1 : -0.6;
-      const fT = clamp((d.vel / 45) * lead, -8, 8) * (d.th > 0.5 && d.th < 179.5 ? 1 : 0);
-      d.flex += (fT - d.flex) * 0.18;
-      if (Math.abs(d.flex) > 0.05) active = true;
-      apply(d);
-    }
-    applyCast();
-    if (D.every((d) => d.mode === "rest")) finish();
-    running = active ? requestAnimationFrame(step) : 0;
-    if (!running) lastT = 0;
-  }
-  const kick = () => { if (!running) running = requestAnimationFrame(step); };
+  // a hand: lift the corner, hesitate, pull the flap back so it falls open, a small settle
+  const flapSteps = () => q >= 1 ? [] : [
+    { k: "q", to: Math.max(q, 0.09), d: q < 0.09 ? 380 : 0, e: easeOut, at: () => sound("rustle", 1.2) },
+    { k: "q", to: Math.max(q, 0.1), d: 170, e: linear },
+    { k: "q", to: 1.012, d: 900 * (1 - Math.max(q, 0.1)) + 150, e: easeInOut },
+    { k: "q", to: 1, d: 220, e: easeOut }
+  ];
+  // pinch the card and pull it out in two tugs, then bring it forward
+  const pullSteps = () => {
+    const s = [];
+    if (q < 1.5) s.push({ k: "q", to: 1.5, d: 700 * (1.5 - Math.max(q, 1)) / 0.5 + 120, e: easeInOut, at: () => sound("rustle", 0.9) },
+                        { k: "q", to: 1.5, d: 170 });
+    s.push({ k: "q", to: 2, d: 720 * (2 - Math.max(q, 1.5)) / 0.5 + 80, e: easeInOut, at: () => sound("rustle", 0.9) },
+           { k: "f", to: 1, d: 1200, e: linear });
+    return s;
+  };
 
   function crack() {
     if (cracked) return;
     cracked = true;
     askTilt();
-    card.classList.add("cracked");
+    scene.classList.add("cracked");
     sound("crack");
     if (navigator.vibrate) navigator.vibrate(22);
     crumbs();
   }
   function autoOpen() {
     crack();
-    if (reduce) { D.forEach((d) => { d.th = 180; d.mode = "rest"; apply(d); }); finish(); return; }
-    const now = performance.now();
-    let delay = 380;
-    for (const d of D) {
-      if (d.mode === "rest" || d.mode === "drag") continue;
-      if (d.th > 100) { d.mode = "free"; continue; }
-      d.mode = "hand"; d.rustled = false; d.t0 = now + delay; delay += 560;
-    }
-    kick();
+    hint.textContent = "";
+    if (reduce) { q = 2; f = 1; draw(); finish(); return; }
+    play([{ k: "q", to: q, d: 260 }, ...flapSteps(), { k: "q", to: 1, d: 260 }, ...pullSteps()], finish);
   }
   function finish() {
     if (opened) return;
     opened = true;
-    card.classList.add("opened");
+    scene.classList.add("opened");
     document.body.classList.add("is-open");
-    setTimeout(() => doorsEl.classList.add("gone"), 300);
+    if (navigator.vibrate) navigator.vibrate(10);
     ambient();
   }
 
-  // ---- finger ----
+  // ---- finger: drag up from the seal to lift the flap, keep dragging to pull the card ----
   let ptr = null;
-  doorsEl.addEventListener("pointerdown", (e) => {
+  hit.addEventListener("pointerdown", (e) => {
     if (opened) return;
-    const r = card.getBoundingClientRect(), half = r.width / 2;
-    const d = e.clientX - r.left >= half ? D[0] : D[1];
-    if (d.mode === "rest") return;
-    crack();
-    const edge0 = half * Math.cos(d.th * Math.PI / 180); // where the free edge is now (from its hinge)
-    ptr = { id: e.pointerId, d, x0: e.clientX, y0: e.clientY, t: performance.now(), edge0, half, moved: false };
-    doorsEl.setPointerCapture(e.pointerId);
+    ptr = { id: e.pointerId, y0: e.clientY, x0: e.clientX, q0: q, moved: false, hist: [] };
+    hit.setPointerCapture(e.pointerId);
   });
-  doorsEl.addEventListener("pointermove", (e) => {
+  hit.addEventListener("pointermove", (e) => {
     if (!ptr || e.pointerId !== ptr.id) return;
-    const dx = e.clientX - ptr.x0;
-    if (!ptr.moved && Math.hypot(dx, e.clientY - ptr.y0) < 8) return;
-    if (!ptr.moved) { ptr.moved = true; ptr.d.mode = "drag"; sound("rustle", 0.8); }
-    // the right flap opens by pulling right, the left flap by pulling left
-    const edge = ptr.edge0 + (ptr.d.sign > 0 ? -dx : dx) * 1.25;
-    ptr.d.target = Math.acos(clamp(edge / ptr.half, -1, 1)) * 180 / Math.PI;
-    kick();
+    const dy = e.clientY - ptr.y0;
+    if (!ptr.moved && Math.hypot(e.clientX - ptr.x0, dy) < 8) return;
+    if (!ptr.moved) { ptr.moved = true; stop(); crack(); hint.textContent = ""; ptr.q0 = q; sound("rustle", 0.8); }
+    const w = scene.getBoundingClientRect().width;
+    q = clamp(ptr.q0 - dy / (w * 0.55), 0, 2);
+    ptr.hist.push([performance.now(), q]); if (ptr.hist.length > 6) ptr.hist.shift();
+    draw();
   });
   function release(e) {
     if (!ptr || e.pointerId !== ptr.id) return;
     const p = ptr; ptr = null;
     if (!p.moved) { autoOpen(); return; }
-    p.d.mode = "free";
-    // a flick in the opening direction carries it over
-    if (p.d.vel > 250 && p.d.th > 35) p.d.vel = Math.max(p.d.vel, 500);
-    kick();
+    const h = p.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) * 1000 : 0;
+    if (q > 1.45 || (q > 1.05 && v > 1.2)) play(pullSteps(), finish);
+    else if (q > 0.4 || v > 1.2) play([{ k: "q", to: 1, d: 420 * Math.abs(1 - q) + 120, e: easeOut }],
+      () => { hint.textContent = "اسحب البطاقة للأعلى"; });
+    else play([{ k: "q", to: 0, d: 300, e: easeOut }]);
   }
-  doorsEl.addEventListener("pointerup", release);
-  doorsEl.addEventListener("pointercancel", release);
-  doorsEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); autoOpen(); } });
+  hit.addEventListener("pointerup", release);
+  hit.addEventListener("pointercancel", release);
+  hit.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); autoOpen(); } });
 
   $("#replay").addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     setTimeout(() => {
-      opened = false; cracked = false;
-      D.forEach((d) => { d.th = 0; d.vel = 0; d.flex = 0; d.mode = "idle"; apply(d); });
-      applyCast();
-      doorsEl.classList.remove("gone");
-      card.classList.remove("opened", "cracked");
+      stop();
+      opened = false; cracked = false; q = 0; f = 0;
+      scene.classList.remove("opened", "cracked", "out");
       document.body.classList.remove("is-open");
+      paper.style.transform = "";
+      hint.textContent = HINT0;
+      draw();
     }, reduce ? 0 : 500);
   });
+  draw();
 
   // ---------- tilt (mouse / phone motion) ----------
   const paper = $("#paper");
@@ -228,7 +218,7 @@
   const cv = $("#fx"), ctx = cv.getContext("2d");
   let parts = [], raf = 0, ambientOn = false;
   function size() {
-    const r = card.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0);
   }
   size(); addEventListener("resize", size);
@@ -237,9 +227,10 @@
   const golds = ["#e8cf96", "#d4b06a", "#c39a55", "#f3e2b8", "#fff4d8"];
   function crumbs() {
     if (reduce) return;
-    const cx = W() / 2, cy = H() * 0.501;
+    const fr = cv.getBoundingClientRect(), wr = $("#waxB").getBoundingClientRect();
+    const cx = wr.left + wr.width / 2 - fr.left, cy = wr.top + wr.height * 0.56 - fr.top;
     for (let i = 0; i < 14; i++) {
-      parts.push({ x: cx + (Math.random() - 0.5) * 6, y: cy + (Math.random() - 0.5) * W() * 0.18, vx: (Math.random() - 0.5) * 1.6,
+      parts.push({ x: cx + (Math.random() - 0.5) * wr.width * 0.8, y: cy + (Math.random() - 0.5) * 4,  vx: (Math.random() - 0.5) * 1.6,
         vy: -0.5 - Math.random() * 1.2, g: 0.16, r: 0.6 + Math.random() * 1.3, life: 1, decay: 0.012,
         c: Math.random() < 0.5 ? "#6e1a22" : "#8b2a33", crumb: true });
     }
