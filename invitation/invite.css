@@ -2,12 +2,14 @@
 @font-face{font-family:Ruqaa;font-weight:700;font-display:swap;src:url(fonts/ArefRuqaa-Bold.ttf) format('truetype')}
 /* Aref Ruqaa Ink: a colour font whose strokes fade like a reed pen running dry; recoloured to burgundy ink */
 @font-face{font-family:RuqaaInk;font-weight:700;font-display:swap;src:url(fonts/ArefRuqaaInk-Bold.woff2) format('woff2')}
-@font-palette-values --bordeaux{font-family:RuqaaInk;override-colors:0 #8f2c3f8c,1 #5c0e1e,2 #5c0e1e,3 #8f2c3f8c,4 #5c0e1e}
+@font-palette-values --charcoal{font-family:RuqaaInk;override-colors:0 #4a4d548c,1 #23252a,2 #23252a,3 #4a4d548c,4 #23252a}
 
 :root{
   --ink:#6a1d29; --ink-soft:#8a4650; --gold:#c9a463; --gold-d:#9c7838;
   --ivory:#f6efe2; --velvet:#3a1018; --on-velvet:#f3e6d3; --on-velvet-soft:#cdb59c;
   --line:rgba(201,164,99,.35);
+  /* invitation lettering: charcoal names, warm grey text (like silver-grey foil on ivory) */
+  --tx:#7f7a75; --tx-soft:#a29d97;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -35,42 +37,42 @@ a{color:inherit;text-decoration:none}
 
 /* invitation text written across the sky */
 .sky{position:absolute;left:19.5%;right:19.5%;top:19%;bottom:48.4%;display:flex;flex-direction:column;justify-content:space-evenly;
-  text-align:center;color:var(--ink);text-shadow:0 0 1.2cqw rgba(255,252,248,.9),0 0 .3cqw rgba(255,252,248,.9)}
+  text-align:center;color:var(--tx);text-shadow:0 0 1.2cqw rgba(255,252,248,.9),0 0 .3cqw rgba(255,252,248,.9)}
 .sky > *{opacity:0;transform:translateY(1.6cqw);filter:blur(1cqw);transition:opacity 1.1s ease,transform 1.1s ease,filter 1.1s ease}
 .reveal .sky > *{opacity:1;transform:none;filter:none}
 .sky > :nth-child(2){transition-delay:.25s}.sky > :nth-child(3){transition-delay:.5s}.sky > :nth-child(4){transition-delay:.75s}
 .sky > :nth-child(5){transition-delay:1.05s}.sky > :nth-child(6){transition-delay:1.5s}
 .t{line-height:1.45}
 .basmala{font-size:4.2cqw;font-weight:700}
-.opening{font-size:3.6cqw;color:#7d3442}
-.invite{font-size:3.5cqw;color:#7d3442}
-.blessing{font-size:3.4cqw;color:#7d3442}
+.opening{font-size:3.6cqw}
+.invite{font-size:3.5cqw}
+.blessing{font-size:3.4cqw}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:1.2cqw}
 .col{display:flex;flex-direction:column;align-items:center;gap:.3cqw;line-height:1.3}
-.and{font-size:3cqw;color:#9a6a52;padding-bottom:.8cqw}
-.hosts .small{font-size:2.7cqw;color:#8a5a60}
+.and{font-size:3cqw;color:var(--tx-soft);padding-bottom:.8cqw}
+.hosts .small{font-size:2.7cqw;color:var(--tx-soft)}
 .hosts b{font-size:3.5cqw;font-weight:700;white-space:nowrap}
 .couple{align-items:start}
 .couple .and{align-self:center;padding:0 0 3.4cqw;font-size:3.6cqw}
 .big{font-size:10.5cqw;font-weight:700;line-height:1.2;display:flex;justify-content:center}
 .name-img{height:1.12em;width:auto;display:block;filter:drop-shadow(0 0 .8cqw rgba(255,252,248,.9))}
-.ink{font-family:RuqaaInk,Ruqaa,serif;font-palette:--bordeaux;color:#5c0e1e}
+.ink{font-family:RuqaaInk,Ruqaa,serif;font-palette:--charcoal;color:#23252a}
 @supports not (font-palette:normal){.ink{font-family:Ruqaa}}
-.sub{font-size:2.9cqw;color:#8a5a60}
+.sub{font-size:2.9cqw;color:var(--tx)}
 
 /* ---- details on ivory glass ---- */
 .panel{position:absolute;left:4cqw;right:4cqw;bottom:max(3.5cqw,env(safe-area-inset-bottom));z-index:6;
-  display:flex;flex-direction:column;align-items:center;gap:2.4cqw;padding:3.4cqw 4cqw 3.8cqw;color:var(--ink);text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:2.4cqw;padding:3.4cqw 4cqw 3.8cqw;color:var(--tx);text-align:center;
   background:rgba(255,252,247,.84);-webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);
   border-radius:3cqw;border:1px solid rgba(124,36,52,.22);box-shadow:0 2cqw 6cqw rgba(60,10,20,.22),inset 0 0 0 1.2cqw rgba(255,252,247,.84),inset 0 0 0 calc(1.2cqw + 1px) rgba(156,120,56,.45);
   opacity:0;transform:translateY(6cqw);transition:opacity 1s ease 2.2s,transform 1s ease 2.2s;pointer-events:none}
 .reveal .panel{opacity:1;transform:none;pointer-events:auto}
-.panel .closing{font-size:4.2cqw;color:#7d3442}
+.panel .closing{font-size:4.2cqw;color:var(--tx)}
 .details{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:0;width:100%}
 .details .col{gap:.4cqw;justify-content:center;padding:.4cqw 0}
-.details .col + .col{border-inline-start:1px solid rgba(156,120,56,.5)}
-.details b{font-size:3.6cqw;font-weight:400;color:var(--gold-d)}
-.details span{font-size:4.3cqw;font-weight:700;white-space:nowrap}
+.details .col + .col{border-inline-start:1px solid rgba(140,135,128,.4)}
+.details b{font-size:3.6cqw;font-weight:400;color:var(--tx-soft)}
+.details span{font-size:4.3cqw;font-weight:700;white-space:nowrap;color:var(--tx)}
 #venueLink{transition:transform .2s}
 #venueLink:active{transform:scale(.95)}
 .to-pass{font-size:4.6cqw;font-weight:700;color:#f8eedc;padding:1.8cqw 9cqw 2.3cqw;border-radius:99px;
